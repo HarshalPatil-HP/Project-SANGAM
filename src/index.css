@@ -1,0 +1,245 @@
+@import "tailwindcss";
+
+:root {
+  --ha-primary: #006A63;
+  --ha-on-primary: #FFFFFF;
+  --ha-primary-container: #004D47;
+  --ha-on-primary-container: #D7FFF8;
+  --ha-secondary-container: #D7F5F1;
+  --ha-on-secondary-container: #004D47;
+  --ha-surface: #F7F5F0;
+  --ha-surface-dim: #E2DDD4;
+  --ha-surface-container-lowest: #FFFFFF;
+  --ha-surface-container-low: #F2EFE8;
+  --ha-surface-container: #EAE6DD;
+  --ha-surface-container-high: #E1DDD3;
+  --ha-surface-container-highest: #D6D1C6;
+  --ha-on-surface: #1F1B17;
+  --ha-on-surface-variant: #4B4641;
+  --ha-outline: #6E6762;
+  --ha-outline-variant: #D6D1C6;
+  --ha-inverse-surface: #1F1B17;
+  --ha-inverse-on-surface: #F7F5F0;
+  --ha-inverse-primary: #80D5CB;
+  --ha-warning: #B45309;
+  --ha-on-warning: #FFFFFF;
+  --ha-warning-container: #FEF3C7;
+  --ha-on-warning-container: #78350F;
+  --ha-success: #15803D;
+  --ha-on-success: #FFFFFF;
+  --ha-success-container: #DCFCE7;
+  --ha-on-success-container: #14532D;
+  --ha-error: #BA1A1A;
+  --ha-on-error: #FFFFFF;
+  --ha-error-container: #FFDAD6;
+  --ha-on-error-container: #93000A;
+
+  --ha-font-display: "Syne", sans-serif;
+  --ha-font-body: "IBM Plex Sans", sans-serif;
+  --ha-font-mono: "IBM Plex Mono", monospace;
+
+  --ha-gutter-xs: 6px;
+  --ha-gutter-sm: 10px;
+  --ha-gutter-md: 18px;
+  --ha-gutter-lg: 28px;
+  --ha-gutter-xl: 36px;
+  --ha-section: 64px;
+  --ha-page-margin: 32px;
+
+  --ha-border-thin: 1px solid var(--ha-outline-variant);
+  --ha-border-strong: 1px solid var(--ha-on-surface);
+  --ha-border-heavy: 2px solid var(--ha-on-surface);
+}
+
+@theme {
+  --color-warning: var(--ha-warning);
+  --color-on-warning: var(--ha-on-warning);
+  --color-warning-container: var(--ha-warning-container);
+  --color-on-warning-container: var(--ha-on-warning-container);
+  --color-success: var(--ha-success);
+  --color-on-success: var(--ha-on-success);
+  --color-success-container: var(--ha-success-container);
+  --color-on-success-container: var(--ha-on-success-container);
+
+  --color-light-primary: var(--ha-primary);
+  --color-light-on-primary: var(--ha-on-primary);
+  --color-light-primary-container: var(--ha-primary-container);
+  --color-light-on-primary-container: var(--ha-on-primary-container);
+  --color-light-secondary: var(--ha-primary);
+  --color-light-on-secondary: var(--ha-on-primary);
+  --color-light-secondary-container: var(--ha-secondary-container);
+  --color-light-on-secondary-container: var(--ha-on-secondary-container);
+  --color-light-error: var(--ha-error);
+  --color-light-on-error: var(--ha-on-error);
+  --color-light-error-container: var(--ha-error-container);
+  --color-light-on-error-container: var(--ha-on-error-container);
+  --color-light-surface: var(--ha-surface);
+  --color-light-surface-dim: var(--ha-surface-dim);
+  --color-light-surface-container-lowest: var(--ha-surface-container-lowest);
+  --color-light-surface-container-low: var(--ha-surface-container-low);
+  --color-light-surface-container: var(--ha-surface-container);
+  --color-light-surface-container-high: var(--ha-surface-container-high);
+  --color-light-surface-container-highest: var(--ha-surface-container-highest);
+  --color-light-on-surface: var(--ha-on-surface);
+  --color-light-on-surface-variant: var(--ha-on-surface-variant);
+  --color-light-outline: var(--ha-outline);
+  --color-light-outline-variant: var(--ha-outline-variant);
+  --color-light-inverse-surface: var(--ha-inverse-surface);
+  --color-light-inverse-on-surface: var(--ha-inverse-on-surface);
+  --color-light-inverse-primary: var(--ha-inverse-primary);
+
+  --font-display: var(--ha-font-display);
+  --font-headline: var(--ha-font-display);
+  --font-title: var(--ha-font-body);
+  --font-body: var(--ha-font-body);
+  --font-label: var(--ha-font-body);
+  --font-mono: var(--ha-font-mono);
+
+  --spacing-gutter-xs: var(--ha-gutter-xs);
+  --spacing-gutter-sm: var(--ha-gutter-sm);
+  --spacing-gutter-md: var(--ha-gutter-md);
+  --spacing-gutter-lg: var(--ha-gutter-lg);
+  --spacing-gutter-xl: var(--ha-gutter-xl);
+  --spacing-section: var(--ha-section);
+  --spacing-page-margin: var(--ha-page-margin);
+
+  --radius-none: 0px;
+  --radius-sm: 2px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
+
+/* Typography Scale Utilities matching Stitch Design Tokens */
+.text-display-lg {
+  font-size: 40px;
+  line-height: 44px;
+  letter-spacing: -0.8px;
+  font-weight: 700;
+}
+.text-display-lg-mobile {
+  font-size: 28px;
+  line-height: 32px;
+  letter-spacing: -0.5px;
+  font-weight: 700;
+}
+.text-headline-lg {
+  font-size: 32px;
+  line-height: 38px;
+  letter-spacing: -0.5px;
+  font-weight: 700;
+}
+.text-headline-md {
+  font-size: 24px;
+  line-height: 30px;
+  letter-spacing: -0.3px;
+  font-weight: 700;
+}
+.text-headline-sm {
+  font-size: 18px;
+  line-height: 24px;
+  letter-spacing: -0.2px;
+  font-weight: 700;
+}
+.text-title-lg {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.text-title-md {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+}
+.text-body-lg {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+}
+.text-body-md {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+}
+.text-body-sm {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+}
+.text-label-lg {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+  font-weight: 600;
+}
+.text-label-md {
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0.1px;
+  font-weight: 600;
+}
+.text-label-sm {
+  font-size: 13px;
+  line-height: 16px;
+  letter-spacing: 0.1px;
+  font-weight: 600;
+}
+.text-mono-md {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+}
+.text-mono-sm {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.1px;
+  font-weight: 500;
+}
+
+/* 3D Showcase Planes */
+.stage-3d-wrap {
+  perspective: 1200px;
+}
+.plane-3d-back {
+  transform: rotateX(10deg) rotateY(-14deg) translateZ(-36px);
+}
+.plane-3d-mid {
+  transform: rotateX(10deg) rotateY(-14deg) translateZ(0px);
+}
+.plane-3d-front {
+  transform: rotateX(10deg) rotateY(-14deg) translateZ(36px);
+}
+@media (max-width: 1023px) {
+  .plane-3d-back,
+  .plane-3d-mid,
+  .plane-3d-front {
+    transform: none;
+  }
+}
+
+/* Focus rings and reduced motion */
+:focus-visible {
+  outline: 2px solid var(--ha-on-surface);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

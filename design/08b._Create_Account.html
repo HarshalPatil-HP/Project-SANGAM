@@ -1,0 +1,208 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — HackAdda</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="3b2f8b4c141d6c16===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'light-primary': '#006A63',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#004D47',
+        'light-on-primary-container': '#D7FFF8',
+        'light-secondary': '#006A63',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D7F5F1',
+        'light-on-secondary-container': '#004D47',
+        'light-tertiary': '#1F1B17',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#EAE6DD',
+        'light-on-tertiary-container': '#1F1B17',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7F5F0',
+        'light-on-background': '#1F1B17',
+        'light-surface': '#F7F5F0',
+        'light-surface-dim': '#E2DDD4',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2EFE8',
+        'light-surface-container': '#EAE6DD',
+        'light-surface-container-high': '#E1DDD3',
+        'light-surface-container-highest': '#D6D1C6',
+        'light-on-surface': '#1F1B17',
+        'light-surface-variant': '#EAE6DD',
+        'light-on-surface-variant': '#4B4641',
+        'light-outline': '#6E6762',
+        'light-outline-variant': '#D6D1C6',
+        'light-inverse-surface': '#1F1B17',
+        'light-inverse-on-surface': '#F7F5F0',
+        'light-inverse-primary': '#80D5CB',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#80D5CB',
+        'dark-on-primary': '#003733',
+        'dark-primary-container': '#00504A',
+        'dark-on-primary-container': '#9AF0E5',
+        'dark-secondary': '#80D5CB',
+        'dark-on-secondary': '#003733',
+        'dark-secondary-container': '#00504A',
+        'dark-on-secondary-container': '#9AF0E5',
+        'dark-tertiary': '#EAE1DA',
+        'dark-on-tertiary': '#1F1B17',
+        'dark-tertiary-container': '#342F2B',
+        'dark-on-tertiary-container': '#EAE1DA',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#17130F',
+        'dark-on-background': '#EAE1DA',
+        'dark-surface': '#17130F',
+        'dark-surface-dim': '#17130F',
+        'dark-surface-bright': '#3E3834',
+        'dark-surface-container-lowest': '#110D0A',
+        'dark-surface-container-low': '#1F1B17',
+        'dark-surface-container': '#231F1B',
+        'dark-surface-container-high': '#2E2925',
+        'dark-surface-container-highest': '#393430',
+        'dark-on-surface': '#EAE1DA',
+        'dark-surface-variant': '#342F2B',
+        'dark-on-surface-variant': '#CEC5BF',
+        'dark-outline': '#A88A83',
+        'dark-outline-variant': '#4B4641',
+        'dark-inverse-surface': '#EAE1DA',
+        'dark-inverse-on-surface': '#1F1B17',
+        'dark-inverse-primary': '#006A63',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '0px',
+        'md': '0px',
+        'lg': '0px',
+        'xl': '0px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Syne"', 'sans-serif'],
+        'headline': ['"Syne"', 'sans-serif'],
+        'title': ['"IBM Plex Sans"', 'sans-serif'],
+        'body': ['"IBM Plex Sans"', 'sans-serif'],
+        'label': ['"IBM Plex Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['13px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen flex flex-col justify-between">
+
+  <header class="border-b border-light-outline-variant px-gutter-md lg:px-page-margin h-16 flex items-center justify-between">
+    <a href="../home-explore/HomeExplore.html" class="flex items-center gap-gutter-sm min-h-[44px]">
+      <span class="w-3 h-3 bg-light-primary inline-block" aria-hidden="true"></span>
+      <span class="font-headline text-headline-sm tracking-tight text-light-on-surface">HACKADDA</span>
+    </a>
+    <a href="../home-explore/HomeExplore.html" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface min-h-[44px] inline-flex items-center">Back to Explore →</a>
+  </header>
+
+  <main class="flex-1 flex items-center justify-center p-gutter-md py-gutter-xl">
+    <div class="w-full max-w-md bg-light-surface-container-lowest border border-light-on-surface p-gutter-lg flex flex-col gap-gutter-md">
+      <div>
+        <p class="font-mono text-mono-sm text-light-primary uppercase">NEW STUDENT ACCOUNT</p>
+        <h1 class="font-headline text-headline-lg mt-1">Create account</h1>
+        <p class="font-body text-body-sm text-light-on-surface-variant mt-1">Verify your email once before applying to teams or opening seats for your own.</p>
+      </div>
+
+      <form action="../auth-verify/AuthVerify.html" class="flex flex-col gap-gutter-md">
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md">Full name</span>
+          <input type="text" placeholder="Asha Nair" class="w-full px-gutter-sm min-h-[44px] border border-light-outline-variant rounded-none font-body text-body-md">
+        </label>
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md">College or personal email</span>
+          <input type="email" placeholder="you@college.edu.in" class="w-full px-gutter-sm min-h-[44px] border border-light-outline-variant rounded-none font-body text-body-md">
+        </label>
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md">Password (minimum 12 characters)</span>
+          <input type="password" placeholder="Create a strong password" class="w-full px-gutter-sm min-h-[44px] border border-light-outline-variant rounded-none font-body text-body-md">
+        </label>
+        <button type="submit" class="w-full min-h-[44px] bg-light-primary text-light-on-primary font-label text-label-lg">Create account &amp; send link</button>
+      </form>
+
+      <div class="pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between">
+        <span class="font-body text-body-sm text-light-on-surface-variant">Already have an account?</span>
+        <a href="../auth/Auth.html" class="font-label text-label-md text-light-primary hover:underline min-h-[44px] inline-flex items-center">Sign in →</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="border-t border-light-outline-variant px-gutter-md py-gutter-md text-center font-mono text-mono-sm text-light-on-surface-variant">
+    HACKADDA · STUDENT REGISTRATION
+  </footer>
+
+
+
+</body></html>

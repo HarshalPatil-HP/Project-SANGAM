@@ -1,0 +1,491 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explore Hackathons — HackAdda</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="3b2f8b4c141d6c16===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'light-primary': '#006A63',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#004D47',
+        'light-on-primary-container': '#D7FFF8',
+        'light-secondary': '#006A63',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D7F5F1',
+        'light-on-secondary-container': '#004D47',
+        'light-tertiary': '#1F1B17',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#EAE6DD',
+        'light-on-tertiary-container': '#1F1B17',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7F5F0',
+        'light-on-background': '#1F1B17',
+        'light-surface': '#F7F5F0',
+        'light-surface-dim': '#E2DDD4',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2EFE8',
+        'light-surface-container': '#EAE6DD',
+        'light-surface-container-high': '#E1DDD3',
+        'light-surface-container-highest': '#D6D1C6',
+        'light-on-surface': '#1F1B17',
+        'light-surface-variant': '#EAE6DD',
+        'light-on-surface-variant': '#4B4641',
+        'light-outline': '#6E6762',
+        'light-outline-variant': '#D6D1C6',
+        'light-inverse-surface': '#1F1B17',
+        'light-inverse-on-surface': '#F7F5F0',
+        'light-inverse-primary': '#80D5CB',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#80D5CB',
+        'dark-on-primary': '#003733',
+        'dark-primary-container': '#00504A',
+        'dark-on-primary-container': '#9AF0E5',
+        'dark-secondary': '#80D5CB',
+        'dark-on-secondary': '#003733',
+        'dark-secondary-container': '#00504A',
+        'dark-on-secondary-container': '#9AF0E5',
+        'dark-tertiary': '#EAE1DA',
+        'dark-on-tertiary': '#1F1B17',
+        'dark-tertiary-container': '#342F2B',
+        'dark-on-tertiary-container': '#EAE1DA',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#17130F',
+        'dark-on-background': '#EAE1DA',
+        'dark-surface': '#17130F',
+        'dark-surface-dim': '#17130F',
+        'dark-surface-bright': '#3E3834',
+        'dark-surface-container-lowest': '#110D0A',
+        'dark-surface-container-low': '#1F1B17',
+        'dark-surface-container': '#231F1B',
+        'dark-surface-container-high': '#2E2925',
+        'dark-surface-container-highest': '#393430',
+        'dark-on-surface': '#EAE1DA',
+        'dark-surface-variant': '#342F2B',
+        'dark-on-surface-variant': '#CEC5BF',
+        'dark-outline': '#A88A83',
+        'dark-outline-variant': '#4B4641',
+        'dark-inverse-surface': '#EAE1DA',
+        'dark-inverse-on-surface': '#1F1B17',
+        'dark-inverse-primary': '#006A63',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '0px',
+        'md': '0px',
+        'lg': '0px',
+        'xl': '0px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Syne"', 'sans-serif'],
+        'headline': ['"Syne"', 'sans-serif'],
+        'title': ['"IBM Plex Sans"', 'sans-serif'],
+        'body': ['"IBM Plex Sans"', 'sans-serif'],
+        'label': ['"IBM Plex Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['13px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen flex flex-col">
+
+  <!-- Shared App Shell Header -->
+  <header class="bg-light-surface border-b border-light-outline-variant sticky top-0 z-30">
+    <div class="max-w-[1360px] mx-auto px-gutter-md lg:px-page-margin h-16 flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-lg">
+        <a href="../home-landing/HomeLanding.html" class="flex items-center gap-gutter-sm min-h-[44px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-on-surface">
+          <span class="w-3 h-3 bg-light-primary inline-block" aria-hidden="true"></span>
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm tracking-tight text-light-on-surface">HACKADDA</span>
+        </a>
+        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-gutter-lg">
+          <a href="../home-explore/HomeExplore.html" aria-current="page" class="font-label text-label-lg text-light-primary border-b-2 border-light-primary py-5">Explore</a>
+          <a href="../team-builder/TeamBuilder.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface py-5">Team Builder</a>
+          <a href="../my-dashboard/MyDashboard.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface py-5">My Dashboard</a>
+          <a href="../community/Community.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface py-5">Community</a>
+          <a href="../host-dashboard/HostDashboard.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface py-5">Host</a>
+        </nav>
+      </div>
+      <div class="flex items-center gap-gutter-md">
+        <span class="hidden sm:inline-flex items-center gap-1 font-mono text-mono-sm text-light-on-surface-variant tabular-nums border border-light-outline-variant px-gutter-sm py-gutter-xs bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">schedule</span>
+          <span>ALL TIMES IST</span>
+        </span>
+        <a href="../profile-account/ProfileAccount.html" class="inline-flex items-center gap-gutter-xs px-gutter-sm min-h-[44px] border border-light-outline-variant bg-light-surface-container-lowest hover:border-light-on-surface font-label text-label-md">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person</span>
+          <span>Asha N.</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-[1360px] w-full mx-auto px-gutter-md lg:px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+
+    <!-- Page Title & State Switcher -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md border-b border-light-on-surface pb-gutter-md">
+      <div>
+        <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant uppercase mb-gutter-xs">EVENT DIRECTORY · INDIA</p>
+        <h1 data-design-text-token="display-lg" class="font-headline text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance">Explore hackathons</h1>
+      </div>
+      <div class="flex flex-wrap items-center gap-gutter-xs" role="tablist" aria-label="Directory view state">
+        <span class="font-mono text-mono-sm text-light-on-surface-variant mr-gutter-xs">VIEW:</span>
+        <button type="button" role="tab" aria-selected="true" onclick="setExploreState(&#39;live&#39;)" data-state-btn="live" class="px-gutter-sm min-h-[44px] font-mono text-mono-sm border border-light-on-surface bg-light-on-surface text-light-inverse-on-surface">LIVE (4)</button>
+        <button type="button" role="tab" aria-selected="false" onclick="setExploreState(&#39;loading&#39;)" data-state-btn="loading" class="px-gutter-sm min-h-[44px] font-mono text-mono-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface">LOADING</button>
+        <button type="button" role="tab" aria-selected="false" onclick="setExploreState(&#39;no-results&#39;)" data-state-btn="no-results" class="px-gutter-sm min-h-[44px] font-mono text-mono-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface">NO RESULTS</button>
+        <button type="button" role="tab" aria-selected="false" onclick="setExploreState(&#39;empty&#39;)" data-state-btn="empty" class="px-gutter-sm min-h-[44px] font-mono text-mono-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface">EMPTY</button>
+        <button type="button" role="tab" aria-selected="false" onclick="setExploreState(&#39;error&#39;)" data-state-btn="error" class="px-gutter-sm min-h-[44px] font-mono text-mono-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface">ERROR</button>
+      </div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <section aria-label="Search and filters" class="bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-md">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-end">
+        <label class="lg:col-span-5 flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Search by event, organizer, theme, or tech</span>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined text-[20px] text-light-outline absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" value placeholder="e.g., Deccan Civic, Cauvery, ML, FinTech" class="w-full pl-10 pr-gutter-md py-gutter-sm min-h-[44px] bg-light-surface-container-lowest text-light-on-surface placeholder:text-light-outline border border-light-outline-variant rounded-none font-body text-body-md focus:border-light-on-surface focus:ring-0">
+          </div>
+        </label>
+
+        <label class="lg:col-span-2 flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Mode</span>
+          <select class="w-full px-gutter-sm py-gutter-sm min-h-[44px] bg-light-surface-container-lowest border border-light-outline-variant rounded-none font-body text-body-md">
+            <option>All modes</option>
+            <option>In-person</option>
+            <option>Hybrid</option>
+            <option>Online</option>
+          </select>
+        </label>
+
+        <label class="lg:col-span-2 flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Location</span>
+          <select class="w-full px-gutter-sm py-gutter-sm min-h-[44px] bg-light-surface-container-lowest border border-light-outline-variant rounded-none font-body text-body-md">
+            <option>All cities</option>
+            <option>Bengaluru</option>
+            <option>Pune</option>
+            <option>Chennai</option>
+            <option>Bhopal</option>
+          </select>
+        </label>
+
+        <label class="lg:col-span-2 flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Eligibility</span>
+          <select class="w-full px-gutter-sm py-gutter-sm min-h-[44px] bg-light-surface-container-lowest border border-light-outline-variant rounded-none font-body text-body-md">
+            <option>Any student</option>
+            <option>Beginner-friendly</option>
+            <option>UG / B.Tech only</option>
+            <option>Inter-college</option>
+          </select>
+        </label>
+
+        <div class="lg:col-span-1 flex items-center justify-end">
+          <button type="button" class="w-full px-gutter-sm min-h-[44px] border border-light-outline-variant bg-light-surface-container-low hover:border-light-on-surface font-label text-label-md text-light-on-surface">
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <!-- Event Window & Deadline Quick Filters -->
+      <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+        <div class="flex flex-wrap items-center gap-gutter-xs" role="group" aria-label="Event timeline">
+          <button type="button" aria-pressed="true" class="px-gutter-sm min-h-[44px] font-mono text-mono-sm bg-light-primary text-light-on-primary border border-light-primary">UPCOMING (4)</button>
+          <button type="button" aria-pressed="false" class="px-gutter-sm min-h-[44px] font-mono text-mono-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:border-light-on-surface">ONGOING (1)</button>
+          <button type="button" aria-pressed="false" class="px-gutter-sm min-h-[44px] font-mono text-mono-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:border-light-on-surface">COMPLETED (12)</button>
+        </div>
+        <div class="flex items-center gap-gutter-md">
+          <label class="inline-flex items-center gap-gutter-xs min-h-[44px] font-label text-label-md text-light-on-surface cursor-pointer">
+            <input type="checkbox" class="rounded-none border-light-outline text-light-primary focus:ring-0">
+            <span>Closing within 72h</span>
+          </label>
+          <label class="inline-flex items-center gap-gutter-xs min-h-[44px] font-label text-label-md text-light-on-surface cursor-pointer">
+            <input type="checkbox" checked class="rounded-none border-light-outline text-light-primary focus:ring-0">
+            <span>Has open team seats</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATE: LIVE EVENT ROWS (One Primary Action Per Row) -->
+    <section id="state-live" aria-label="Upcoming hackathons">
+      <div class="hidden lg:grid grid-cols-12 gap-gutter-md px-gutter-md py-gutter-sm border-y border-light-on-surface bg-light-surface-container-low font-mono text-mono-sm uppercase text-light-on-surface-variant">
+        <div class="col-span-4">Event &amp; Organizer</div>
+        <div class="col-span-2">Mode &amp; City</div>
+        <div class="col-span-2">Reg. Cutoff (IST)</div>
+        <div class="col-span-2">Teams &amp; Bounds</div>
+        <div class="col-span-2 text-right">Action</div>
+      </div>
+
+      <div class="divide-y divide-light-outline-variant border-b border-light-outline-variant bg-light-surface-container-lowest">
+        <!-- Row 1 -->
+        <article class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md p-gutter-md items-center hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <div class="lg:col-span-4 flex flex-col gap-gutter-xs">
+            <div class="flex items-center gap-gutter-xs flex-wrap">
+              <span class="inline-flex items-center gap-1 px-gutter-xs py-0.5 bg-light-surface-container text-light-on-surface border border-light-on-surface font-mono text-mono-sm uppercase">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">account_balance</span>
+                OFFICIAL
+              </span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant">DIT Pune · Inter-college</span>
+            </div>
+            <a href="../event-detail/EventDetail.html" class="font-headline text-headline-sm text-light-on-surface hover:text-light-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-on-surface">
+              Deccan Civic Hack 2026 — AI Track
+            </a>
+            <p class="font-mono text-mono-sm text-light-on-surface-variant">React · Python · ML · UI/UX · Beginner-friendly</p>
+          </div>
+          <div class="lg:col-span-2 flex flex-col">
+            <span class="font-label text-label-md text-light-on-surface">Hybrid</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant">Pune + Remote</span>
+          </div>
+          <div class="lg:col-span-2 flex flex-col">
+            <span class="font-mono text-mono-md text-light-on-surface font-semibold tabular-nums">14 Dec, 23:59 IST</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Event: 20–22 Dec</span>
+          </div>
+          <div class="lg:col-span-2 flex flex-col">
+            <span class="font-mono text-mono-md text-light-primary font-semibold tabular-nums">6 open teams</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Size: 2–4 members</span>
+          </div>
+          <div class="lg:col-span-2 flex items-center lg:justify-end">
+            <a href="../event-detail/EventDetail.html" class="inline-flex items-center justify-center px-gutter-md min-h-[44px] bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md">Inspect event</a>
+          </div>
+        </article>
+
+        <!-- Row 2 -->
+        <article class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md p-gutter-md items-center hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <div class="lg:col-span-4 flex flex-col gap-gutter-xs">
+            <div class="flex items-center gap-gutter-xs flex-wrap">
+              <span class="inline-flex items-center gap-1 px-gutter-xs py-0.5 bg-light-surface-container text-light-on-surface border border-light-outline-variant font-mono text-mono-sm uppercase">
+                <span class="material-symbols-outlined text-[14px] text-light-primary" aria-hidden="true">verified</span>
+                CURATED
+              </span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant">Cauvery Engineering · Chennai</span>
+            </div>
+            <a href="../event-detail/EventDetail.html" class="font-headline text-headline-sm text-light-on-surface hover:text-light-primary">
+              Cauvery AI Buildathon
+            </a>
+            <p class="font-mono text-mono-sm text-light-on-surface-variant">PyTorch · FastAPI · Next.js · UG/PG</p>
+          </div>
+          <div class="lg:col-span-2 flex flex-col">
+            <span class="font-label text-label-md text-light-on-surface">In-person</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant">Chennai</span>
+          </div>
+          <div class="lg:col-span-2 flex flex-col">
+            <span class="font-mono text-mono-md text-light-on-surface tabular-nums">18 Dec, 18:00 IST</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Event: 04–05 Jan</span>
+          </div>
+          <div class="lg:col-span-2 flex flex-col">
+            <span class="font-mono text-mono-md text-light-primary font-semibold tabular-nums">11 open teams</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Size: 3–4 members</span>
+          </div>
+          <div class="lg:col-span-2 flex items-center lg:justify-end">
+            <a href="../event-detail/EventDetail.html" class="inline-flex items-center justify-center px-gutter-md min-h-[44px] bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md">Inspect event</a>
+          </div>
+        </article>
+
+        <!-- Row 3 -->
+        <article class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md p-gutter-md items-center hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <div class="lg:col-span-4 flex flex-col gap-gutter-xs">
+            <div class="flex items-center gap-gutter-xs flex-wrap">
+              <span class="inline-flex items-center gap-1 px-gutter-xs py-0.5 bg-light-surface-container-low text-light-on-surface-variant border border-light-outline font-mono text-mono-sm uppercase">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">group</span>
+                COMMUNITY
+              </span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant">Vindhya Tech · via Meera K.</span>
+            </div>
+            <a href="../event-detail/EventDetail.html" class="font-headline text-headline-sm text-light-on-surface hover:text-light-primary">
+              Bengaluru FinTech Sprint 2026
+            </a>
+            <p class="font-mono text-mono-sm text-light-on-surface-variant">Flutter · Node.js · UPI Sandbox · Beginner-friendly</p>
+          </div>
+          <div class="lg:col-span-2 flex flex-col">
+            <span class="font-label text-label-md text-light-on-surface">In-person</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant">Bengaluru</span>
+          </div>
+          <div class="lg:col-span-2 flex flex-col">
+            <span class="font-mono text-mono-md text-light-on-surface font-semibold tabular-nums">12 Dec, 20:00 IST</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Event: 19–20 Dec</span>
+          </div>
+          <div class="lg:col-span-2 flex flex-col">
+            <span class="font-mono text-mono-md text-light-primary font-semibold tabular-nums">4 open teams</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Size: 2–3 members</span>
+          </div>
+          <div class="lg:col-span-2 flex items-center lg:justify-end">
+            <a href="../event-detail/EventDetail.html" class="inline-flex items-center justify-center px-gutter-md min-h-[44px] bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md">Inspect event</a>
+          </div>
+        </article>
+
+        <!-- Row 4 (Closed) -->
+        <article class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md p-gutter-md items-center bg-light-surface-container-low/60">
+          <div class="lg:col-span-4 flex flex-col gap-gutter-xs">
+            <div class="flex items-center gap-gutter-xs flex-wrap">
+              <span class="inline-flex items-center gap-1 px-gutter-xs py-0.5 bg-light-surface-container text-light-on-surface border border-light-outline-variant font-mono text-mono-sm uppercase">
+                <span class="material-symbols-outlined text-[14px] text-light-primary" aria-hidden="true">verified</span>
+                CURATED
+              </span>
+              <span class="inline-flex items-center gap-1 px-gutter-xs py-0.5 bg-light-error-container text-light-on-error-container border border-light-error font-mono text-mono-sm uppercase">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">lock</span>
+                CLOSED
+              </span>
+            </div>
+            <a href="../event-detail/EventDetail.html" class="font-headline text-headline-sm text-light-on-surface-variant hover:text-light-on-surface">
+              Narmada Winter Open Hack
+            </a>
+            <p class="font-mono text-mono-sm text-light-on-surface-variant">Web3 · Rust · Zero-Knowledge</p>
+          </div>
+          <div class="lg:col-span-2 flex flex-col">
+            <span class="font-label text-label-md text-light-on-surface-variant">Online</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant">Pan-India</span>
+          </div>
+          <div class="lg:col-span-2 flex flex-col">
+            <span class="font-mono text-mono-md text-light-error tabular-nums">01 Dec, 23:59 IST</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant">Cutoff passed</span>
+          </div>
+          <div class="lg:col-span-2 flex flex-col">
+            <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">0 open teams</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant">Size: 2–4 members</span>
+          </div>
+          <div class="lg:col-span-2 flex items-center lg:justify-end">
+            <a href="../event-detail/EventDetail.html" class="inline-flex items-center justify-center px-gutter-md min-h-[44px] border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-md">View archive</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- STATE: LOADING -->
+    <section id="state-loading" hidden aria-label="Loading events" class="border border-light-outline-variant bg-light-surface-container-lowest divide-y divide-light-outline-variant">
+      <div class="p-gutter-md flex items-center justify-between">
+        <span class="font-mono text-mono-sm text-light-on-surface-variant">LOADING EVENT DIRECTORY...</span>
+      </div>
+      <div class="p-gutter-md grid grid-cols-12 gap-gutter-md animate-pulse">
+        <div class="col-span-5 h-5 bg-light-surface-container"></div>
+        <div class="col-span-3 h-5 bg-light-surface-container"></div>
+        <div class="col-span-4 h-5 bg-light-surface-container"></div>
+      </div>
+      <div class="p-gutter-md grid grid-cols-12 gap-gutter-md animate-pulse">
+        <div class="col-span-6 h-5 bg-light-surface-container"></div>
+        <div class="col-span-2 h-5 bg-light-surface-container"></div>
+        <div class="col-span-4 h-5 bg-light-surface-container"></div>
+      </div>
+    </section>
+
+    <!-- STATE: NO RESULTS -->
+    <section id="state-no-results" hidden aria-label="No matching events" class="border border-light-outline-variant bg-light-surface-container-lowest p-gutter-xl text-center flex flex-col items-center gap-gutter-md">
+      <span class="material-symbols-outlined text-[36px] text-light-outline" aria-hidden="true">filter_alt_off</span>
+      <div class="max-w-md flex flex-col gap-gutter-xs">
+        <h2 class="font-headline text-headline-md text-light-on-surface">No events match these filters</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant">Try clearing your city or eligibility filter, or switch to Online mode to see pan-India hackathons.</p>
+      </div>
+      <button type="button" onclick="setExploreState(&#39;live&#39;)" class="px-gutter-md min-h-[44px] bg-light-primary text-light-on-primary font-label text-label-lg">Clear all filters</button>
+    </section>
+
+    <!-- STATE: EMPTY -->
+    <section id="state-empty" hidden aria-label="No live events" class="border border-light-outline-variant bg-light-surface-container-lowest p-gutter-xl text-center flex flex-col items-center gap-gutter-md">
+      <span class="material-symbols-outlined text-[36px] text-light-outline" aria-hidden="true">event_busy</span>
+      <div class="max-w-md flex flex-col gap-gutter-xs">
+        <h2 class="font-headline text-headline-md text-light-on-surface">No upcoming hackathons published yet</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant">Organizers and reviewers are verifying upcoming listings. Check completed events or browse active teams.</p>
+      </div>
+      <a href="../team-builder/TeamBuilder.html" class="inline-flex items-center px-gutter-md min-h-[44px] border border-light-on-surface bg-light-surface-container-lowest font-label text-label-lg">Browse Team Builder</a>
+    </section>
+
+    <!-- STATE: ERROR -->
+    <section id="state-error" hidden role="alert" aria-label="Search failed" class="border-2 border-light-error bg-light-error-container p-gutter-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md">
+      <div class="flex items-start gap-gutter-sm">
+        <span class="material-symbols-outlined text-[24px] text-light-on-error-container shrink-0" aria-hidden="true">error</span>
+        <div>
+          <h2 class="font-headline text-headline-sm text-light-on-error-container">Could not load hackathons</h2>
+          <p class="font-body text-body-md text-light-on-error-container">The directory timed out while fetching live IST cutoffs. Your filters are preserved.</p>
+        </div>
+      </div>
+      <button type="button" onclick="setExploreState(&#39;live&#39;)" class="px-gutter-md min-h-[44px] bg-light-error text-light-on-error font-label text-label-md shrink-0">Retry search</button>
+    </section>
+
+  </main>
+
+  <script>
+    function setExploreState(state) {
+      ['live', 'loading', 'no-results', 'empty', 'error'].forEach(function (id) {
+        var el = document.getElementById('state-' + id);
+        if (el) el.hidden = (id !== state);
+      });
+      document.querySelectorAll('[data-state-btn]').forEach(function (btn) {
+        var active = btn.getAttribute('data-state-btn') === state;
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        btn.className = active
+          ? 'px-gutter-sm min-h-[44px] font-mono text-mono-sm border border-light-on-surface bg-light-on-surface text-light-inverse-on-surface'
+          : 'px-gutter-sm min-h-[44px] font-mono text-mono-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface';
+      });
+    }
+  </script>
+
+
+</body></html>

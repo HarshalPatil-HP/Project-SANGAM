@@ -1,0 +1,6 @@
+{
+  "name": "HackAdda",
+  "description": "Verified Indian college hackathon discovery and skill-gap team recruitment before the IST cutoff.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

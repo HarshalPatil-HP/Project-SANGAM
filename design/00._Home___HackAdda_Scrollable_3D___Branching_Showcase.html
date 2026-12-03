@@ -1,0 +1,379 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HackAdda — Find the Missing Seat Before the IST Cutoff</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="3b2f8b4c141d6c16===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'light-primary': '#006A63',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#004D47',
+        'light-on-primary-container': '#D7FFF8',
+        'light-secondary': '#006A63',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D7F5F1',
+        'light-on-secondary-container': '#004D47',
+        'light-tertiary': '#1F1B17',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#EAE6DD',
+        'light-on-tertiary-container': '#1F1B17',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7F5F0',
+        'light-on-background': '#1F1B17',
+        'light-surface': '#F7F5F0',
+        'light-surface-dim': '#E2DDD4',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2EFE8',
+        'light-surface-container': '#EAE6DD',
+        'light-surface-container-high': '#E1DDD3',
+        'light-surface-container-highest': '#D6D1C6',
+        'light-on-surface': '#1F1B17',
+        'light-surface-variant': '#EAE6DD',
+        'light-on-surface-variant': '#4B4641',
+        'light-outline': '#6E6762',
+        'light-outline-variant': '#D6D1C6',
+        'light-inverse-surface': '#1F1B17',
+        'light-inverse-on-surface': '#F7F5F0',
+        'light-inverse-primary': '#80D5CB',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#80D5CB',
+        'dark-on-primary': '#003733',
+        'dark-primary-container': '#00504A',
+        'dark-on-primary-container': '#9AF0E5',
+        'dark-secondary': '#80D5CB',
+        'dark-on-secondary': '#003733',
+        'dark-secondary-container': '#00504A',
+        'dark-on-secondary-container': '#9AF0E5',
+        'dark-tertiary': '#EAE1DA',
+        'dark-on-tertiary': '#1F1B17',
+        'dark-tertiary-container': '#342F2B',
+        'dark-on-tertiary-container': '#EAE1DA',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#17130F',
+        'dark-on-background': '#EAE1DA',
+        'dark-surface': '#17130F',
+        'dark-surface-dim': '#17130F',
+        'dark-surface-bright': '#3E3834',
+        'dark-surface-container-lowest': '#110D0A',
+        'dark-surface-container-low': '#1F1B17',
+        'dark-surface-container': '#231F1B',
+        'dark-surface-container-high': '#2E2925',
+        'dark-surface-container-highest': '#393430',
+        'dark-on-surface': '#EAE1DA',
+        'dark-surface-variant': '#342F2B',
+        'dark-on-surface-variant': '#CEC5BF',
+        'dark-outline': '#A88A83',
+        'dark-outline-variant': '#4B4641',
+        'dark-inverse-surface': '#EAE1DA',
+        'dark-inverse-on-surface': '#1F1B17',
+        'dark-inverse-primary': '#006A63',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '0px',
+        'md': '0px',
+        'lg': '0px',
+        'xl': '0px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Syne"', 'sans-serif'],
+        'headline': ['"Syne"', 'sans-serif'],
+        'title': ['"IBM Plex Sans"', 'sans-serif'],
+        'body': ['"IBM Plex Sans"', 'sans-serif'],
+        'label': ['"IBM Plex Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['13px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .stage-3d-wrap { perspective: 1200px; }
+    .plane-3d-back { transform: rotateX(10deg) rotateY(-14deg) translateZ(-36px); }
+    .plane-3d-mid { transform: rotateX(10deg) rotateY(-14deg) translateZ(0px); }
+    .plane-3d-front { transform: rotateX(10deg) rotateY(-14deg) translateZ(36px); }
+    @media (max-width: 1023px) {
+      .plane-3d-back, .plane-3d-mid, .plane-3d-front { transform: none; }
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen flex flex-col">
+
+  <!-- Shared App Shell Header -->
+  <header class="bg-light-surface border-b border-light-outline-variant sticky top-0 z-40">
+    <div class="max-w-[1360px] mx-auto px-gutter-md lg:px-page-margin h-16 flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-lg">
+        <a href="../home-landing/HomeLanding.html" class="flex items-center gap-gutter-sm min-h-[44px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-on-surface">
+          <span class="w-3 h-3 bg-light-primary inline-block" aria-hidden="true"></span>
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm tracking-tight text-light-on-surface">HACKADDA</span>
+        </a>
+        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-gutter-lg">
+          <a href="../home-explore/HomeExplore.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface py-5">Explore</a>
+          <a href="../team-builder/TeamBuilder.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface py-5">Team Builder</a>
+          <a href="../my-dashboard/MyDashboard.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface py-5">My Dashboard</a>
+          <a href="../community/Community.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface py-5">Community</a>
+          <a href="../host-dashboard/HostDashboard.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface py-5">Host</a>
+        </nav>
+      </div>
+      <div class="flex items-center gap-gutter-md">
+        <span class="hidden sm:inline-flex items-center gap-1 font-mono text-mono-sm text-light-on-surface-variant tabular-nums border border-light-outline-variant px-gutter-sm py-gutter-xs bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">schedule</span>
+          <span>ALL TIMES IST</span>
+        </span>
+        <a href="../auth/Auth.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md min-h-[44px] border border-light-on-surface bg-light-surface-container-lowest hover:bg-light-surface-container-low font-label text-label-md">
+          <span>Sign in</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-[1360px] w-full mx-auto px-gutter-md lg:px-page-margin py-gutter-xl flex flex-col gap-section">
+
+    <!-- HERO: Broadsheet Pitch + 3D Layered UI Showcase -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center border-b border-light-on-surface pb-section">
+      <div class="lg:col-span-6 flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center gap-gutter-xs">
+          <span class="px-gutter-sm py-gutter-xs bg-light-surface-container border border-light-outline-variant font-mono text-mono-sm uppercase">INDIAN COLLEGE HACKATHONS</span>
+          <span class="px-gutter-sm py-gutter-xs bg-light-secondary-container text-light-on-secondary-container border border-light-primary font-mono text-mono-sm uppercase">LIVE SEAT AVAILABILITY</span>
+        </div>
+
+        <h1 data-design-text-token="display-lg" class="font-headline text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance">
+          Find a team that needs your exact skill before the cutoff.
+        </h1>
+
+        <p class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">
+          HackAdda brings verified hackathon deadlines, open team seats, and skill gaps together—so students stop chasing stale posters and captains never promise the last seat twice.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+          <a href="../home-explore/HomeExplore.html" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm min-h-[44px] bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">
+            <span>Explore hackathons</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </a>
+          <a href="../team-builder/TeamBuilder.html" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm min-h-[44px] border border-light-on-surface bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">
+            <span>Filter 1-seat-left teams</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-3 gap-gutter-sm pt-gutter-md border-t border-light-outline-variant font-mono text-mono-sm">
+          <div>
+            <span class="text-light-on-surface-variant block">ONE TEAM PER EVENT</span>
+            <span class="text-light-on-surface font-semibold">No double-booking</span>
+          </div>
+          <div>
+            <span class="text-light-on-surface-variant block">SOURCE LABELS</span>
+            <span class="text-light-primary font-semibold">Official / Curated</span>
+          </div>
+          <div>
+            <span class="text-light-on-surface-variant block">DEADLINES</span>
+            <span class="text-light-on-surface font-semibold">Always in IST</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D Isometric-Layered UI Showcase -->
+      <div class="lg:col-span-6 stage-3d-wrap py-gutter-md flex flex-col gap-gutter-md">
+        <!-- Back 3D Plane: Event Telemetry -->
+        <div class="plane-3d-back bg-light-surface-container-low border border-light-on-surface p-gutter-md lg:ml-10">
+          <div class="flex items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-xs mb-gutter-xs">
+            <span class="inline-flex items-center gap-1 px-gutter-xs py-0.5 bg-light-surface-container text-light-on-surface border border-light-on-surface font-mono text-mono-sm">OFFICIAL · DIT PUNE</span>
+            <span class="font-mono text-mono-sm text-light-on-surface font-semibold tabular-nums">14 Dec, 23:59 IST</span>
+          </div>
+          <p class="font-headline text-headline-sm text-light-on-surface">Deccan Civic Hack 2026 — AI Track</p>
+          <p class="font-mono text-mono-sm text-light-on-surface-variant">Hybrid · Pune + Remote · Size 2–4</p>
+        </div>
+
+        <!-- Middle 3D Plane: Seat Matrix & Skill Gap -->
+        <div class="plane-3d-mid bg-light-surface-container-lowest border-2 border-light-on-surface p-gutter-md lg:mr-6 relative z-10">
+          <div class="flex items-center justify-between gap-gutter-sm mb-gutter-sm">
+            <div>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant uppercase">TEAM SEAT MATRIX</span>
+              <h2 class="font-headline text-headline-md">Kinetix Labs</h2>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs bg-warning-container text-on-warning-container border border-warning font-mono text-mono-sm tabular-nums">1 SEAT LEFT</span>
+          </div>
+          <div class="grid grid-cols-4 gap-gutter-xs font-mono text-mono-sm mb-gutter-sm">
+            <div class="border border-light-on-surface bg-light-surface-container p-1.5 flex items-center gap-1"><span class="w-2 h-2 bg-light-on-surface shrink-0"></span><span class="truncate">ML</span></div>
+            <div class="border border-light-on-surface bg-light-surface-container p-1.5 flex items-center gap-1"><span class="w-2 h-2 bg-light-on-surface shrink-0"></span><span class="truncate">BE</span></div>
+            <div class="border border-warning bg-warning-container p-1.5 flex items-center gap-1"><span class="w-2 h-2 border border-on-warning-container shrink-0"></span><span class="truncate">Pend</span></div>
+            <div class="border-2 border-dashed border-light-primary bg-light-secondary-container/60 p-1.5 flex items-center gap-1"><span class="w-2 h-2 border border-light-primary shrink-0"></span><span class="truncate font-semibold">UI/UX</span></div>
+          </div>
+          <div class="grid grid-cols-2 gap-gutter-sm p-gutter-xs bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm">
+            <div><span class="text-light-on-surface-variant">HAS:</span> Python, FastAPI</div>
+            <div class="text-light-primary font-semibold"><span>NEEDS:</span> React, Figma</div>
+          </div>
+        </div>
+
+        <!-- Front 3D Plane: Decision & Private Coordination -->
+        <div class="plane-3d-front bg-success-container border-2 border-success p-gutter-md lg:ml-14 relative z-20">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-[20px] text-on-success-container" aria-hidden="true">check_circle</span>
+              <span class="font-mono text-mono-sm text-on-success-container font-semibold uppercase">ACCEPTED · SEAT FILLED (4/4)</span>
+            </div>
+            <span class="font-mono text-mono-sm text-on-success-container">19:10 IST</span>
+          </div>
+          <p class="font-body text-body-sm text-on-success-container mt-1">
+            Team-only link unlocked: <span class="font-mono font-semibold">https://discord.gg/kinetix-deccan</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- THREE-STEP HORIZONTAL STRIP -->
+    <section aria-label="How HackAdda works" class="flex flex-col gap-gutter-md">
+      <div>
+        <h2 class="font-headline text-headline-lg text-light-on-surface">How it works</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md border-t border-light-on-surface pt-gutter-md">
+        <article class="bg-light-surface-container-lowest border border-light-on-surface p-gutter-md flex flex-col justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-mono text-mono-sm text-light-primary font-semibold uppercase">STEP 1</span>
+            <h3 class="font-headline text-headline-md text-light-on-surface">Find a team</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Browse verified events in IST, filter teams with one seat left, and inspect their exact skill gap before applying.
+            </p>
+          </div>
+          <a href="../team-builder/TeamBuilder.html" class="inline-flex items-center min-h-[44px] font-label text-label-md text-light-primary hover:underline">Open Team Builder →</a>
+        </article>
+
+        <article class="bg-light-surface-container-lowest border border-light-on-surface p-gutter-md flex flex-col justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-mono text-mono-sm text-light-primary font-semibold uppercase">STEP 2</span>
+            <h3 class="font-headline text-headline-md text-light-on-surface">Apply</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Send a focused introduction for an open role before the registration cutoff. Track or withdraw anytime from your dashboard.
+            </p>
+          </div>
+          <a href="../team-profile/TeamProfile.html" class="inline-flex items-center min-h-[44px] font-label text-label-md text-light-primary hover:underline">View sample team →</a>
+        </article>
+
+        <article class="bg-light-surface-container-lowest border border-light-on-surface p-gutter-md flex flex-col justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-mono text-mono-sm text-light-primary font-semibold uppercase">STEP 3</span>
+            <h3 class="font-headline text-headline-md text-light-on-surface">Get a decision</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Once accepted, your team-only coordination link unlocks immediately and you can complete event registration on the host site.
+            </p>
+          </div>
+          <a href="../my-dashboard/MyDashboard.html" class="inline-flex items-center min-h-[44px] font-label text-label-md text-light-primary hover:underline">Open My Dashboard →</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- CLOSING ACTION BAND -->
+    <section class="bg-light-inverse-surface text-light-inverse-on-surface p-gutter-lg flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+      <div>
+        <p class="font-mono text-mono-sm text-light-inverse-primary uppercase">READY FOR THE NEXT DEADLINE</p>
+        <h2 class="font-headline text-headline-md">Pick an event or fill a remaining seat now.</h2>
+      </div>
+      <div class="flex flex-wrap gap-gutter-sm">
+        <a href="../home-explore/HomeExplore.html" class="inline-flex items-center min-h-[44px] px-gutter-md py-gutter-sm bg-light-primary text-light-on-primary font-label text-label-lg">Explore events</a>
+        <a href="../team-builder/TeamBuilder.html" class="inline-flex items-center min-h-[44px] px-gutter-md py-gutter-sm border border-light-inverse-on-surface text-light-inverse-on-surface font-label text-label-lg">Browse Team Builder</a>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var stage = document.querySelector('.stage-3d-wrap');
+      if (stage && !prefersReduced) {
+        var back = stage.querySelector('.plane-3d-back');
+        var mid = stage.querySelector('.plane-3d-mid');
+        var front = stage.querySelector('.plane-3d-front');
+        [back, mid, front].forEach(function (el) {
+          if (el) el.style.transition = 'transform 180ms ease-out';
+        });
+        stage.addEventListener('mousemove', function (e) {
+          if (window.innerWidth < 1024) return;
+          var r = stage.getBoundingClientRect();
+          var dx = ((e.clientX - r.left) / r.width - 0.5) * 8;
+          var dy = ((e.clientY - r.top) / r.height - 0.5) * 6;
+          if (back) back.style.transform = 'rotateX(' + (10 - dy) + 'deg) rotateY(' + (-14 + dx) + 'deg) translateZ(-36px)';
+          if (mid) mid.style.transform = 'rotateX(' + (10 - dy) + 'deg) rotateY(' + (-14 + dx) + 'deg) translateZ(0px)';
+          if (front) front.style.transform = 'rotateX(' + (10 - dy) + 'deg) rotateY(' + (-14 + dx) + 'deg) translateZ(36px)';
+        });
+        stage.addEventListener('mouseleave', function () {
+          if (back) back.style.transform = '';
+          if (mid) mid.style.transform = '';
+          if (front) front.style.transform = '';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
