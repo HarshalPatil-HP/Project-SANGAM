@@ -5,7 +5,7 @@ export function createDatabase(uri, name) {
   if (process.env.MONGODB_DNS_SERVERS) {
     setServers(process.env.MONGODB_DNS_SERVERS.split(',').map((server) => server.trim()));
   }
-  const client = new MongoClient(uri, { serverSelectionTimeoutMS: 3000 });
+  const client = new MongoClient(uri, { serverSelectionTimeoutMS: 10000, connectTimeoutMS: 10000 });
   return {
     db: client.db(name),
     transaction: (work) => client.withSession((session) =>

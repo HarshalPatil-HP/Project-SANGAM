@@ -62,8 +62,23 @@ async function start() {
     return indexes;
   };
   const checkDatabase = async () => {
-    await connection.check();
-    await ensureIndexes();
+    let stage = 'connection';
+    try {
+      await connection.check();
+      stage = 'indexes';
+      await ensureIndexes();
+    } catch (error) {
+      const categories = {
+        18: 'authentication_failed', 13: 'permission_denied', 11000: 'duplicate_data',
+        85: 'index_options_conflict', 86: 'index_definition_conflict',
+        ECONNREFUSED: 'connection_refused', ENOTFOUND: 'dns_failed', ETIMEOUT: 'dns_timeout',
+      };
+      const category = categories[error.code] ?? (
+        error.name === 'MongoServerSelectionError' ? 'server_unreachable' : 'database_check_failed'
+      );
+      console.error(JSON.stringify({ event: 'database_not_ready', stage, category }));
+      throw error;
+    }
   };
   const app = createApp({
     frontendDirectory,
