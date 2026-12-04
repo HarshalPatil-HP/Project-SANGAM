@@ -10,6 +10,7 @@ type HostedEvent = { id: string; title: string; status: string; registrationMode
 type Comment = { _id: string; text: string };
 type Entry = { _id: string; status: string; accountId: string };
 type Report = { _id: string; eventId: string; reason: string };
+type Mark = { opportunityId: string; kind: 'bookmark' | 'reaction'; title: string; sourceUrl: string };
 const input = 'block w-full border border-light-outline-variant px-3 py-2';
 const button = 'border border-light-outline-variant px-3 py-2 disabled:opacity-50';
 const panel = 'grid gap-3 border border-light-outline-variant p-4';
@@ -29,6 +30,8 @@ function schedule(values: Record<string, FormDataEntryValue>) {
 export function LiveCommunityPage() {
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [discussion, setDiscussion] = useState<{ id: string; comments: Comment[] }>();
+  const [marks, setMarks] = useState<Mark[]>([]);
+  const [analytics, setAnalytics] = useState<{ id: string; participants: number; entries: number; teams: number }>();
   const [application, setApplication] = useState<Application>();
   const [pending, setPending] = useState<Application[]>([]);
   const [reports, setReports] = useState<Report[]>([]);
@@ -67,9 +70,21 @@ export function LiveCommunityPage() {
     <p role="status">{message}</p>
     <section className={panel}>
       <h2 className="font-semibold">Shared opportunities</h2>
+      <button className={button} disabled={busy} onClick={() => void run(async () => {
+        setMarks(await request<Mark[]>('/me/community-marks'));
+      })}>Load my bookmarks and reactions</button>
+      {marks.filter((mark) => mark.kind === 'bookmark').map((mark) =>
+        <a key={mark.opportunityId} className="underline" href={mark.sourceUrl}>{mark.title}</a>)}
       {opportunities.map((item) => <article key={item._id}>
         <a className="underline" href={item.sourceUrl}>{item.title}</a>
         <p>{item.description}</p>
+        {(['bookmark', 'reaction'] as const).map((kind) => {
+          const marked = marks.some((mark) => mark.kind === kind && mark.opportunityId === item._id);
+          return <button key={kind} className={button} disabled={busy} onClick={() => void run(async () => {
+            await request('/community/opportunities/' + item._id + '/' + kind, marked ? 'DELETE' : 'PUT');
+            setMarks(await request<Mark[]>('/me/community-marks'));
+          })}>{marked ? 'Remove ' + kind : 'Add ' + kind}</button>;
+        })}
         <button className={button} disabled={busy} onClick={() => void run(async () => {
           setDiscussion({ id: item._id, comments: await request<Comment[]>('/community/opportunities/' + item._id + '/comments') });
         })}>Open discussion</button>
@@ -133,6 +148,11 @@ export function LiveCommunityPage() {
       </form>}
       {hosted.map((event) => <div key={event.id} className="grid gap-2">
         <h3>{event.title} · {event.status}</h3>
+        <button className={button} disabled={busy} onClick={() => void run(async () => {
+          const result = await request<{ participants: number; entries: number; teams: number }>('/host/events/' + event.id + '/analytics');
+          setAnalytics({ id: event.id, ...result });
+        })}>View participation totals</button>
+        {analytics?.id === event.id && <p>{analytics.participants} participants · {analytics.entries} entries · {analytics.teams} teams</p>}
         <button className={button} disabled={busy} onClick={() => void run(async () => {
           const rows = await request<Entry[]>('/host/events/' + event.id + '/registrations');
           setEntries({ eventId: event.id, rows });

@@ -56,6 +56,7 @@ async function start() {
       connection.db.collection('reports').createIndex({ reporterId: 1, eventId: 1 },
         { unique: true, partialFilterExpression: { status: 'open' } }),
       connection.db.collection('organizers').createIndex({ status: 1 }),
+      connection.db.collection('opportunity_marks').createIndex({ accountId: 1, kind: 1, opportunityId: 1 }, { unique: true }),
       connection.db.collection('events').createIndex({ organizerId: 1 }),
       connection.db.collection('event_registrations').createIndex({ eventId: 1, accountId: 1 }, { unique: true }),
       connection.db.collection('event_registrations').createIndex({ accountId: 1 }),

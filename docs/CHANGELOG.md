@@ -8,3 +8,4 @@ Added password recovery and a React account portal with same-origin API requests
 Added transactional MVP workspace endpoints, a MongoDB concurrency integration test and the live events UI.
 Added organizer approval and hosting, individual event registration, community sharing, transactional in-app notifications, and local demo account provisioning.
 Added team consent and registration, community comments, opening edits, and host intake and schedule management.
+Added engagement endpoints, organizer participation counts and the reminder and account-erasure maintenance job.

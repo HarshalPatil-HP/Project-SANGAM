@@ -76,3 +76,6 @@ Routes below are under `/api/v1`. State changes use the session cookie and requi
 `PATCH /api/v1/host/events/:eventId/intake` accepts an open boolean for a published native event. `PATCH /api/v1/host/events/:eventId/schedule` accepts ordered UTC registration and event dates and can resume a postponed event.
 
 GET and POST `/api/v1/community/opportunities/:opportunityId/comments` list or add discussion comments. POST accepts text up to 1500 characters. DELETE `/api/v1/community/comments/:commentId` hides a comment for its author or an operator.
+# Community preferences and participation reporting
+
+PUT or DELETE `/api/v1/community/opportunities/:opportunityId/reaction` or `/bookmark` adds or removes the member's mark. GET `/api/v1/me/community-marks` returns marks for visible posts. GET and PATCH `/api/v1/me/preferences` read and update boolean reminders and recommendations preferences. GET `/api/v1/me/recommendations` returns up to 20 live openings matching the member's skills when opted in. GET `/api/v1/host/events/:eventId/analytics` counts current native participants, distinct entries, and team entries for the authorized host.

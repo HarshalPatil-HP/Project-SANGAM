@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import { ObjectId } from 'mongodb';
+import { addEngagementRoutes } from './engagement.js';
 import { sessionAccountFilter } from './auth.js';
 
 const publicStatuses = ['published', 'closed', 'completed', 'postponed', 'cancelled'];
@@ -107,7 +108,11 @@ export function createWorkspaceRouter({ db, transaction, origin, ensureIndexes }
   }
 
   router.get('/me/saved-events', handle((_req, actor) =>
-    saves.find({ accountId: actor._id }, { projection: { _id: 0, eventId: 1 } }).limit(100).toArray()));
+    saves.aggregate([{ $match: { accountId: actor._id } }, { $sort: { savedAt: -1 } },
+      { $lookup: { from: 'events', localField: 'eventId', foreignField: 'id', as: 'event' } },
+      { $unwind: '$event' }, { $match: { 'event.status': { $in: publicStatuses } } }, { $limit: 100 },
+      { $project: { _id: 0, eventId: 1, title: '$event.title', status: '$event.status' } },
+    ]).toArray()));
   router.put('/me/saved-events/:eventId', handle(async (req, actor, options) => {
     const eventId = id(req.params.eventId);
     required(await events.findOne({ id: eventId, status: { $in: publicStatuses } }, options));
@@ -597,5 +602,6 @@ export function createWorkspaceRouter({ db, transaction, origin, ensureIndexes }
     }
     await record(actor, 'report.' + action, report._id, options, reason);
   }, empty));
+  addEngagementRoutes(router, { db, handle, id, required, fault, hostGrant });
   return router;
 }

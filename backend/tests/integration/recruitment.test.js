@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { createApp } from '../../src/app.js';
 import { createDatabase } from '../../src/config/database.js';
 import { createWorkspaceRouter } from '../../src/routes/workspace.js';
+import { eraseDueAccounts, sendDeadlineReminders } from '../../src/jobs/maintenance.js';
 
 test('MongoDB enforces last-seat capacity and organizer ownership', {
   skip: !process.env.MONGODB_TEST_URI,
@@ -103,6 +104,27 @@ test('MongoDB enforces last-seat capacity and organizer ownership', {
     title: 'College opportunity', sourceUrl: 'https://college.example/info', description: 'Student competition',
   }));
   const commentsPath = '/community/opportunities/' + opportunityId + '/comments';
+  const interact = (path, member, method = 'GET', body) => fetch(url + path, {
+    method, headers: { origin, 'content-type': 'application/json', cookie: 'hackadda_session=' + tokens[member] },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  for (let retry = 0; retry < 2; retry++) {
+    assert.equal((await interact('/community/opportunities/' + opportunityId + '/bookmark', 1, 'PUT')).status, 204);
+  }
+  assert.equal((await (await interact('/me/community-marks', 1)).json()).data.length, 1);
+  assert.deepEqual((await (await interact('/host/events/' + eventId + '/analytics', 0)).json()).data,
+    { participants: 3, entries: 2, teams: 1 });
+  assert.equal((await interact('/host/events/' + eventId + '/analytics', 2)).status, 403);
+  assert.equal((await interact('/me/preferences', 1, 'PATCH', { reminders: true })).status, 204);
+  assert.equal((await interact('/me/saved-events/' + eventId, 1, 'PUT')).status, 204);
+  await sendDeadlineReminders(database);
+  await sendDeadlineReminders(database);
+  assert.equal(await db.collection('notifications').countDocuments({ accountId: 'one', kind: 'registration_deadline' }), 1);
+  await db.collection('accounts').insertOne({ _id: 'expired-deletion', email: 'old@example.test',
+    hiddenByDeletion: true, deletionRequestedAt: new Date(0) });
+  await eraseDueAccounts(database, 30);
+  assert.equal(await db.collection('accounts').findOne({ _id: 'expired-deletion' }), null);
+  assert.ok(await db.collection('accounts').findOne({ _id: leader }));
   await created(await send(commentsPath, 2, { text: 'Is this online?' }));
   assert.equal((await (await fetch(url + commentsPath)).json()).data[0].text, 'Is this online?');
   assert.equal((await send('/ops/organizers/leader/decision', 3, { decision: 'revoked', reason: 'Grant ended' })).status, 204);

@@ -15,10 +15,10 @@
 
 ## Remaining before full PRD sign-off
 
-1. [ ] Browser-test the live demo flows and link or migrate the remaining fixture-backed prototype routes. Complete UI coverage for team lifecycle, saved-item history, and organizer management.
+1. [x] Verify login, profile editing, community publishing, and bookmarks in a real browser. Live team controls include roster, leadership transfer, coordination, leave/archive and saved-event history. Legacy prototype routes remain available alongside the live workspace.
 2. [ ] Verify account email links against a configured HTTPS email adapter and deployment origin. Use demo accounts for local evaluation without mail.
-3. [ ] Agree on a retention period and implement physical erasure processing. Deletion intake already revokes access and closes pending work.
-4. [ ] Complete the remaining PRD extras, including community reactions and bookmarks, organizer reporting, reminder delivery and recommendations.
+3. [ ] Choose the deployment retention period and configure the maintenance schedule. Physical account erasure is implemented.
+4. [x] Add community reactions and bookmarks, organizer participation totals, saved-event reminders and skill-based recommendations.
 5. [ ] Run deployment acceptance checks for backups, monitoring, load, accessibility, and end-to-end browser behavior.
 
 See [the README](../README.md) for local setup and [the API contract](API_CONTRACT.md) for implemented endpoints.

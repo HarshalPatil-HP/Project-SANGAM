@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 
 type EventRecord = { id: string; title: string; organizer: string; description: string; minTeamSize: number; maxTeamSize: number;
   regCloseIso: string; sourceUrl: string; registrationUrl: string; registrationMode: string; status: string };
-type Team = { _id: string; name: string; occupied: number; capacity: number; coordinationUrl?: string };
+type Team = { _id: string; name: string; occupied: number; capacity: number; coordinationUrl?: string; leaderId?: string };
 type Opening = { _id: string; title: string; skill: string; remaining: number };
 type Request = { _id: string; introduction: string; status: string; teamId: string };
 
@@ -33,6 +33,11 @@ export function LiveEventsPage() {
   const [requests, setRequests] = useState<Request[]>([]);
   const [review, setReview] = useState<Request[]>([]);
   const [saved, setSaved] = useState<string[]>([]);
+  const [savedHistory, setSavedHistory] = useState<{ eventId: string; title: string; status: string }[]>([]);
+  const [memberId, setMemberId] = useState('');
+  const [roster, setRoster] = useState<{ teamId: string; members: { _id: string; name: string }[] }>();
+  const [preferences, setPreferences] = useState({ reminders: false, recommendations: false });
+  const [matches, setMatches] = useState<{ _id: string; teamId: string; matchedSkill: string; title: string }[]>([]);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [page, setPage] = useState(1);
@@ -72,13 +77,16 @@ export function LiveEventsPage() {
     setTeams(await request<Team[]>('/teams?eventId=' + encodeURIComponent(event.id)));
   }
   async function loadDashboard() {
+    setMemberId((await request<{ id: string }>('/auth/session')).id);
+    setPreferences(await request<typeof preferences>('/me/preferences'));
     const [myTeams, myRequests, mySaves] = await Promise.all([
       request<Team[]>('/me/teams'), request<Request[]>('/me/join-requests'),
-      request<{ eventId: string }[]>('/me/saved-events'),
+      request<typeof savedHistory>('/me/saved-events'),
     ]);
     setOwnTeams(myTeams);
     setRequests(myRequests);
     setSaved(mySaves.map((event) => event.eventId));
+    setSavedHistory(mySaves);
   }
   async function selectTeam(id: string) {
     setReview([]);
@@ -94,6 +102,29 @@ export function LiveEventsPage() {
         <button className={button} disabled={busy} onClick={() => void perform(loadDashboard)}>Load my activity</button>
       </div>
       <p role="status">{message}</p>
+      {savedHistory.length > 0 && <section className={section}><h2>Saved events</h2>
+        {savedHistory.map((item) => <button className={button} disabled={busy} key={item.eventId}
+          onClick={() => void perform(async () => selectEvent(await request<EventRecord>('/events/' + item.eventId)))}>
+          {item.title} · {item.status}</button>)}
+      </section>}
+      <section className={section}>
+        <h2>Discovery preferences</h2>
+        {(['reminders', 'recommendations'] as const).map((key) => <label key={key}>
+          <input type="checkbox" checked={preferences[key]} disabled={busy} onChange={(event) => {
+            const value = event.target.checked;
+            void perform(async () => {
+              await request('/me/preferences', 'PATCH', { [key]: value });
+              setPreferences(await request<typeof preferences>('/me/preferences'));
+              if (key === 'recommendations' && !value) setMatches([]);
+            });
+          }} /> {key === 'reminders' ? 'Remind me before saved events close' : 'Suggest openings matching my skills'}
+        </label>)}
+        {preferences.recommendations && <button className={button} disabled={busy} onClick={() => void perform(async () => {
+          setMatches(await request<typeof matches>('/me/recommendations'));
+        })}>Find matching openings</button>}
+        {matches.map((match) => <button key={match._id} className={button} disabled={busy}
+          onClick={() => void perform(() => selectTeam(match.teamId))}>{match.title} · {match.matchedSkill}</button>)}
+      </section>
       <label>Search events <input className={input} value={query} maxLength={100}
         onChange={(event) => { setPage(1); setQuery(event.target.value); }} /></label>
       <div className="grid gap-2">
@@ -122,6 +153,7 @@ export function LiveEventsPage() {
             const exists = saved.includes(selected.id);
             await request('/me/saved-events/' + selected.id, exists ? 'DELETE' : 'PUT');
             setSaved(exists ? saved.filter((id) => id !== selected.id) : [...saved, selected.id]);
+            setSavedHistory(await request<typeof savedHistory>('/me/saved-events'));
           })}>{saved.includes(selected.id) ? 'Remove saved event' : 'Save event'}</button>
         </div>
         <form className="grid gap-2" onSubmit={(event) => submit(event, async (fields) => {
@@ -189,6 +221,29 @@ export function LiveEventsPage() {
       {ownTeams.map((item) => <section className={section} key={item._id}>
         <button className={button} disabled={busy} onClick={() => void perform(() => selectTeam(item._id))}>{item.name}</button>
         {item.coordinationUrl && <a className="underline" href={item.coordinationUrl}>Team coordination</a>}
+        <button className={button} disabled={busy} onClick={() => void perform(async () => {
+          setRoster({ teamId: item._id, members: await request('/teams/' + item._id + '/roster') });
+        })}>View roster</button>
+        {roster?.teamId === item._id && roster.members.map((member) => <div key={member._id}>{member.name}
+          {memberId === item.leaderId && member._id !== memberId && <button className={button} disabled={busy}
+            onClick={() => void perform(async () => {
+              if (!window.confirm('Transfer leadership to ' + member.name + '?')) return;
+              await request('/teams/' + item._id + '/transfer', 'POST', { accountId: member._id });
+              await loadDashboard();
+            })}>Transfer leadership</button>}
+        </div>)}
+        {memberId === item.leaderId && <form className="grid gap-2" onSubmit={(event) => submit(event, async (fields) => {
+          await request('/teams/' + item._id + '/coordination', 'PATCH', { url: fields.get('url') });
+          await loadDashboard();
+        })}><label>Private coordination URL<input className={input} name="url" type="url" required /></label>
+          <button className={button} disabled={busy}>Save coordination link</button></form>}
+        <button className={button} disabled={busy} onClick={() => void perform(async () => {
+          const action = memberId === item.leaderId ? 'archive' : 'leave';
+          if (!window.confirm('Confirm ' + action + ' for ' + item.name + '?')) return;
+          await request('/teams/' + item._id + '/' + action, 'POST');
+          setTeam(undefined);
+          await loadDashboard();
+        })}>{memberId === item.leaderId ? 'Archive team' : 'Leave team'}</button>
         <button className={button} disabled={busy} onClick={() => void perform(async () => {
           await request('/teams/' + item._id + '/registration-consent', 'PUT', { confirm: true });
           setMessage('Consent saved for the current roster.');

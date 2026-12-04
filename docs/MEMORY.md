@@ -1,6 +1,7 @@
 # Project memory
 
 ## Latest milestone
+Community marks, organizer totals and opt-in recommendations are live APIs. The maintenance command sends deadline reminders and can erase accounts after the configured retention period.
 Added roster-specific registration consent, atomic team registration, member discussions, opening edits, and host intake and schedule APIs.
 The college demo supports organizer approval and revocation, hosted events, individual native registration, opportunity sharing, and notifications. Use `/live-community` and the dedicated demo account script. Live replica-set tests cover organizer approval and revocation alongside concurrent recruitment.
 
