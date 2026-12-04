@@ -13,3 +13,4 @@ Verified Atlas indexes and readiness, added SMTP delivery, and connected normal 
 Fixed audit gaps for member removal, operator suspension, pagination, and deployment startup. Extracted identity services, workspace request control and validation. Verified the Render-style combined app against Atlas.
 Restored the original AppShell and all original page routes after a visual regression. Retained separate live backend routes and the Vercel API proxy.
 Connected the original styled pages to normalized backend state and server mutations. Added explicit email-free demo verification, original host editor persistence, roster consent, and private-state isolation checks.
+Added Brevo HTTPS email delivery and real email verification/reset link handling in the original auth screen.

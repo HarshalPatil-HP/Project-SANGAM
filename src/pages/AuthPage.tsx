@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   confirmPasswordReset,
@@ -16,7 +16,14 @@ export const AuthPage: React.FC = () => {
   const navigate = useNavigate();
   const returnTo = searchParams.get('returnTo') || '/dashboard';
 
-  const [view, setView] = useState<AuthView>('signin');
+  const [incomingLink] = useState(() => new URLSearchParams(window.location.hash.slice(1)));
+  const [view, setView] = useState<AuthView>(incomingLink.has('verify') ? 'verify' : incomingLink.has('reset') ? 'reset' : 'signin');
+  const [authNotice, setAuthNotice] = useState('');
+  useEffect(() => {
+    if (incomingLink.has('verify') || incomingLink.has('reset')) {
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+    }
+  }, [incomingLink]);
 
   // Sign In state
   const [loginEmail, setLoginEmail] = useState('');
@@ -31,7 +38,7 @@ export const AuthPage: React.FC = () => {
 
   // Verify Inbox state
   const [pendingEmail, setPendingEmail] = useState('');
-  const [verifyToken, setVerifyToken] = useState<string | null>(null);
+  const [verifyToken, setVerifyToken] = useState<string | null>(incomingLink.get('verify'));
   const [verifyFeedback, setVerifyFeedback] = useState<{ kind: 'ok' | 'err'; text: string } | null>(
     null
   );
@@ -39,7 +46,7 @@ export const AuthPage: React.FC = () => {
   // Reset Password state
   const [resetEmail, setResetEmail] = useState('');
   const [resetNotice, setResetNotice] = useState<string | null>(null);
-  const [resetToken, setResetToken] = useState<string | null>(null);
+  const [resetToken, setResetToken] = useState<string | null>(incomingLink.get('reset'));
   const [newPass, setNewPass] = useState('');
   const [resetConfirmMsg, setResetConfirmMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(
     null
@@ -88,6 +95,11 @@ export const AuthPage: React.FC = () => {
       setVerifyFeedback({ kind: 'err', text: res.error || 'Verification failed.' });
       return;
     }
+    if (!res.member) {
+      setAuthNotice('Email verified. Sign in to continue.');
+      setView('signin');
+      return;
+    }
     setVerifyFeedback({
       kind: 'ok',
       text: 'Email verified and account activated! Redirecting...',
@@ -99,6 +111,10 @@ export const AuthPage: React.FC = () => {
     setBusy(true);
     const res = await resendVerificationLink(pendingEmail);
     setBusy(false);
+    if (!res.ok) {
+      setVerifyFeedback({ kind: 'err', text: res.error || 'Could not resend verification.' });
+      return;
+    }
     if (res.token) setVerifyToken(res.token);
     setVerifyFeedback({
       kind: 'ok',
@@ -135,6 +151,7 @@ export const AuthPage: React.FC = () => {
   return (
     <div className="min-h-[calc(100vh-8rem)] flex flex-col items-center justify-center px-5 sm:px-8 py-10 lg:py-16">
       <div className="w-full max-w-lg bg-light-surface-container-lowest border border-light-on-surface p-6 sm:p-8 flex flex-col gap-6">
+        {authNotice && <p role="status" className="font-body text-body-sm text-light-primary">{authNotice}</p>}
         <Link to="/account" className="underline">Open the server-backed account portal</Link>
         {/* View Switcher Tabs */}
         <div className="grid grid-cols-4 border border-light-outline-variant bg-light-surface-container-low font-mono text-mono-sm">
@@ -315,13 +332,13 @@ export const AuthPage: React.FC = () => {
           <>
             <div className="flex flex-col gap-1.5">
               <p className="font-mono text-mono-sm text-light-primary uppercase">
-                DEMO INBOX · ACCOUNT VERIFICATION
+                ACCOUNT VERIFICATION
               </p>
               <h1 className="font-headline text-headline-lg">Check your inbox</h1>
               <p className="font-body text-body-sm text-light-on-surface-variant leading-relaxed">
                 {pendingEmail
                   ? `Verification ready for ${pendingEmail}.`
-                  : 'Create an account first to receive a single-use verification link.'}
+                  : verifyToken ? 'Confirm your email using the button below.' : 'Create an account first to receive a single-use verification link.'}
               </p>
             </div>
 
@@ -346,6 +363,12 @@ export const AuthPage: React.FC = () => {
                 >
                   Resend verification email
                 </button>
+              </div>
+            ) : pendingEmail ? (
+              <div className="border border-light-outline-variant p-5 flex flex-col gap-4">
+                <p className="font-body text-body-sm">Open the verification email sent to {pendingEmail}. Check your spam folder too.</p>
+                <button type="button" disabled={busy} onClick={handleResendVerification}
+                  className="w-full min-h-[44px] border border-light-on-surface font-label text-label-md">Resend verification email</button>
               </div>
             ) : (
               <button

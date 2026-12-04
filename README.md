@@ -6,6 +6,8 @@
 
 ## Account backend
 
+For real email delivery on Render Free, create a Brevo API key and verified sender, then set `BREVO_API_KEY`, `BREVO_FROM_EMAIL`, and optionally `BREVO_FROM_NAME`. Set `DEMO_EMAIL_VERIFICATION=false` and keep `WEB_ORIGIN=https://sangam-one.vercel.app`. The adapter sends HTTPS transactional emails and links open the original auth screen. Test sender delivery after configuring the account.
+
 The original styled routes now use the backend through `/api/v1/ui/state` and the domain APIs. For the college demo, set `DEMO_EMAIL_VERIFICATION=true` on Render. Users sign up in the original auth screen and click its demo inbox verification button. The challenge is verified server-side and the account persists in MongoDB. Keep this explicit demo setting disabled for real email-based verification.
 
 SMTP delivery accepts `SMTP_HOST`, `SMTP_PORT` (587 or 465), `SMTP_USER`, `SMTP_PASSWORD`, and `SMTP_FROM` in the ignored `.env`. For Gmail use an app password. Configure `WEB_ORIGIN` to the URL users open so verification and recovery links reach the correct site. The normal navigation now opens the live backend screens.

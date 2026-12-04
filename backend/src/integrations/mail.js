@@ -1,12 +1,17 @@
 import nodemailer from 'nodemailer';
 
-export function createMailDelivery(env, origin) {
+export function createMailDelivery(env, origin, sendRequest = fetch) {
+  const brevoKey = env.BREVO_API_KEY?.trim();
+  const brevoFrom = env.BREVO_FROM_EMAIL?.trim();
+  if (brevoKey && (!brevoFrom || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(brevoFrom))) {
+    throw new Error('BREVO_FROM_EMAIL must be a verified sender email');
+  }
   const endpoint = env.VERIFICATION_DELIVERY_URL ? new URL(env.VERIFICATION_DELIVERY_URL) : null;
   if (endpoint && (endpoint.protocol !== 'https:' || !env.VERIFICATION_DELIVERY_KEY)) {
     throw new Error('Email endpoint requires HTTPS and a key');
   }
   let transport;
-  if (env.SMTP_HOST) {
+  if (env.SMTP_HOST && !brevoKey) {
     const port = Number(env.SMTP_PORT || 587);
     if (!Number.isInteger(port) || port < 1 || port > 65535 || !env.SMTP_USER || !env.SMTP_PASSWORD || !env.SMTP_FROM) {
       throw new Error('SMTP settings are incomplete');
@@ -17,9 +22,24 @@ export function createMailDelivery(env, origin) {
       connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000,
     });
   }
-  return (kind, urlKey) => transport || endpoint ? async ({ email, token }) => {
-    const link = new URL('/account', origin);
+  return (kind, urlKey) => brevoKey || transport || endpoint ? async ({ email, token }) => {
+    const link = new URL('/auth', origin);
     link.hash = kind + '=' + token;
+    if (brevoKey) {
+      const response = await sendRequest('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST', redirect: 'error', signal: AbortSignal.timeout(10000),
+        headers: { 'content-type': 'application/json', accept: 'application/json', 'api-key': brevoKey },
+        body: JSON.stringify({
+          sender: { name: env.BREVO_FROM_NAME || 'HackAdda', email: brevoFrom },
+          to: [{ email }],
+          subject: kind === 'verify' ? 'Verify your HackAdda account' : 'Reset your HackAdda password',
+          textContent: 'Open this single-use link within 30 minutes:\n\n' + link.href,
+        }),
+      });
+      await response.body?.cancel();
+      if (!response.ok) throw new Error('Email delivery failed');
+      return;
+    }
     if (transport) {
       await transport.sendMail({
         from: env.SMTP_FROM, to: email,
