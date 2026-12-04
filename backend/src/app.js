@@ -43,6 +43,16 @@ export function createApp({ checkDatabase, events, auth, workspace, frontendDire
   app.use((_req, _res, next) => next(Object.assign(new Error('Route not found'), { status: 404 })));
   app.use((error, _req, res, next) => {
     if (res.headersSent) return next(error);
+    const authMessages = {
+      EMAIL_ALREADY_EXISTS: [409, 'Email already exists. Sign in, or use Inbox to resend your verification email.'],
+      EMAIL_NOT_FOUND: [401, 'Email does not exist. Create an account first.'],
+      INCORRECT_PASSWORD: [401, 'Incorrect password. Try again or reset your password.'],
+      EMAIL_NOT_VERIFIED: [401, 'Please verify your email before signing in.'],
+    };
+    if (Object.hasOwn(authMessages, error.publicCode)) {
+      const [status, message] = authMessages[error.publicCode];
+      return res.status(status).json({ success: false, code: error.publicCode, message, errors: [] });
+    }
     const deliveryMessages = {
       EMAIL_AUTH_FAILED: 'Brevo rejected the API key. Replace BREVO_API_KEY with a valid API key and redeploy.',
       EMAIL_IP_BLOCKED: 'Brevo blocked this server IP. Review the authorized IP settings in Brevo.',

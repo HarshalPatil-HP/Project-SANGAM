@@ -60,6 +60,7 @@ test('registration sends a token but stores only its digest and consumes it once
   let delivered;
   const accounts = { async updateOne(filter, update) {
     if (filter.email) {
+      if (account) throw Object.assign(new Error('duplicate'), { code: 11000 });
       account = { ...update.$set };
       return { modifiedCount: 1 };
     }
@@ -84,6 +85,9 @@ test('registration sends a token but stores only its digest and consumes it once
   assert.equal(registration.status, 202);
   assert.deepEqual(await registration.json(), { success: true });
   assert.equal(delivered.email, 'asha@example.com');
+  const duplicate = await post('/register', { name: 'Asha', email: 'ASHA@example.com', password: 'long-test-password' });
+  assert.equal(duplicate.status, 409);
+  assert.equal((await duplicate.json()).code, 'EMAIL_ALREADY_EXISTS');
   assert.equal(account.verification.hash, createHash('sha256').update(delivered.token).digest('hex'));
   assert.equal((await post('/verify', { token: delivered.token })).status, 204);
   assert.equal((await post('/verify', { token: delivered.token })).status, 400);
@@ -94,7 +98,7 @@ test('login cookie permits own-profile edits and logout revokes it', async (t) =
   let saved;
   const collections = {
     accounts: {
-      findOne: async () => account,
+      findOne: async (filter) => filter.email && filter.email !== 'member@example.com' ? null : account,
       findOneAndUpdate: async (filter, update) => {
         assert.equal(filter._id, 'member');
         return { ...account, ...update.$set };
@@ -114,6 +118,14 @@ test('login cookie permits own-profile edits and logout revokes it', async (t) =
   await once(server, 'listening');
   const url = 'http://127.0.0.1:' + server.address().port + '/api/v1/auth';
   const headers = { origin, 'content-type': 'application/json' };
+  const tryLogin = (email, password) => fetch(url + '/login', {
+    method: 'POST', headers, body: JSON.stringify({ email, password }),
+  });
+  assert.equal((await (await tryLogin('missing@example.com', 'test-password')).json()).code, 'EMAIL_NOT_FOUND');
+  assert.equal((await (await tryLogin('member@example.com', 'wrong-password')).json()).code, 'INCORRECT_PASSWORD');
+  account.emailVerified = false;
+  assert.equal((await (await tryLogin('member@example.com', 'test-password')).json()).code, 'EMAIL_NOT_VERIFIED');
+  account.emailVerified = true;
   const login = await fetch(url + '/login', {
     method: 'POST', headers, body: JSON.stringify({ email: 'member@example.com', password: 'test-password' }),
   });

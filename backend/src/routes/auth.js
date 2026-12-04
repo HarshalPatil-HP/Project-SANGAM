@@ -70,7 +70,7 @@ export function createAuthRouter(db, { origin, secure, ensureIndexes, deliverVer
       );
     } catch (error) {
       if (error.code !== 11000) throw error;
-      return res.status(202).json({ success: true });
+      fail(409, 'EMAIL_ALREADY_EXISTS');
     }
     if (demoVerification) return res.status(202).json({ success: true, data: { token, email } });
     try {
@@ -156,8 +156,10 @@ export function createAuthRouter(db, { origin, secure, ensureIndexes, deliverVer
     const account = await accounts.findOne({ email });
     const [salt, expected] = (account?.passwordHash ?? await timingHash).split(':');
     const actual = await deriveKey(password, salt, 64);
-    if (!timingSafeEqual(actual, Buffer.from(expected, 'hex')) || !account?.emailVerified
-      || account.isSuspended || account.hiddenByDeletion) fail(401);
+    if (!account) fail(401, 'EMAIL_NOT_FOUND');
+    if (!timingSafeEqual(actual, Buffer.from(expected, 'hex'))) fail(401, 'INCORRECT_PASSWORD');
+    if (account.isSuspended || account.hiddenByDeletion) fail(401);
+    if (!account.emailVerified) fail(401, 'EMAIL_NOT_VERIFIED');
     const token = randomBytes(32).toString('hex');
     const previous = sessionToken(req);
     if (previous) await sessions.deleteOne({ _id: digest(previous) });
