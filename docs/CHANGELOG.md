@@ -9,3 +9,5 @@ Added transactional MVP workspace endpoints, a MongoDB concurrency integration t
 Added organizer approval and hosting, individual event registration, community sharing, transactional in-app notifications, and local demo account provisioning.
 Added team consent and registration, community comments, opening edits, and host intake and schedule management.
 Added engagement endpoints, organizer participation counts and the reminder and account-erasure maintenance job.
+Verified Atlas indexes and readiness, added SMTP delivery, and connected normal navigation and detail routes to live APIs.
+Fixed audit gaps for member removal, operator suspension, pagination, and deployment startup. Extracted identity services, workspace request control and validation. Verified the Render-style combined app against Atlas.

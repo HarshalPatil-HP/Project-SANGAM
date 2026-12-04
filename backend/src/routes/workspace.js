@@ -2,46 +2,15 @@ import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import { ObjectId } from 'mongodb';
 import { addEngagementRoutes } from './engagement.js';
-import { sessionAccountFilter } from './auth.js';
+import { listPagination } from '../middlewares/list-pagination.js';
+import { createWorkspaceController } from '../controllers/workspace.js';
 
 const publicStatuses = ['published', 'closed', 'completed', 'postponed', 'cancelled'];
-const fault = (status) => Object.assign(new Error('Workspace request failed'), { status });
-function required(record, status = 404) {
-  if (!record) throw fault(status);
-  return record;
-}
-function id(value) {
-  if (typeof value !== 'string' || !/^[\w-]{1,80}$/.test(value)) throw fault(400);
-  return value;
-}
-function label(value, max, min = 1) {
-  if (typeof value !== 'string' || value.length > max || value.trim().length < min) throw fault(400);
-  return value.trim();
-}
-function positive(value, max) {
-  if (!Number.isInteger(value) || value < 1 || value > max) throw fault(400);
-  return value;
-}
-function secureUrl(value) {
-  try {
-    const url = new URL(label(value, 2048));
-    if (url.protocol === 'https:' && !url.username && !url.password) return url.href;
-  } catch {
-    // Use the same validation response for invalid or unsupported URLs.
-  }
-  throw fault(400);
-}
-function isoDate(value) {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(value)) throw fault(400);
-  const date = new Date(value);
-  if (!Number.isFinite(+date)) throw fault(400);
-  const normalized = date.toISOString();
-  if (value !== normalized && value !== normalized.replace('.000Z', 'Z')) throw fault(400);
-  return normalized;
-}
+import { fault, required, id, label, positive, secureUrl, isoDate } from '../validators/workspace.js';
 
 export function createWorkspaceRouter({ db, transaction, origin, ensureIndexes }) {
   const router = Router();
+  router.use(listPagination);
   const events = db.collection('events');
   const saves = db.collection('event_saves');
   const teams = db.collection('teams');
@@ -59,26 +28,7 @@ export function createWorkspaceRouter({ db, transaction, origin, ensureIndexes }
   const comments = db.collection('opportunity_comments');
   const consents = db.collection('registration_consents');
 
-  function handle(work, { auth = true, write = false, status = 200 } = {}) {
-    return async (req, res, next) => {
-      try {
-        if (write && req.get('origin') !== origin) throw fault(403);
-        await ensureIndexes();
-        const run = async (options = {}) => {
-          const filter = auth ? await sessionAccountFilter(sessions, req, options) : null;
-          const actor = auth ? required(await accounts.findOne(filter, {
-            ...options, projection: { _id: 1, role: 1 },
-          }), 401) : null;
-          return work(req, actor, options);
-        };
-        const data = write ? await transaction(run) : await run();
-        if (status === 204) res.status(204).end();
-        else res.status(status).json({ success: true, data });
-      } catch (error) {
-        next(error.code === 11000 ? fault(409) : error);
-      }
-    };
-  }
+  const handle = createWorkspaceController({ accounts, sessions, transaction, origin, ensureIndexes });
   const write = { write: true };
   const create = { write: true, status: 201 };
   const empty = { write: true, status: 204 };
@@ -206,12 +156,12 @@ export function createWorkspaceRouter({ db, transaction, origin, ensureIndexes }
     await record(actor, 'request.submitted', request._id, options);
     return { id: request._id };
   }, create));
-  router.get('/me/join-requests', handle((_req, actor) =>
-    requests.find({ applicantId: actor._id }).sort({ createdAt: -1 }).limit(100).toArray()));
+  router.get('/me/join-requests', handle((req, actor) =>
+    requests.find({ applicantId: actor._id }).sort({ createdAt: -1, _id: 1 }).skip(req.listSkip).limit(req.listLimit).toArray()));
   router.get('/teams/:teamId/join-requests', handle(async (req, actor) => {
     const teamId = id(req.params.teamId);
     required(await teams.findOne({ _id: teamId, leaderId: actor._id, archived: false }));
-    return requests.find({ teamId }).sort({ createdAt: -1 }).limit(100).toArray();
+    return requests.find({ teamId }).sort({ createdAt: -1, _id: 1 }).skip(req.listSkip).limit(req.listLimit).toArray();
   }));
   router.post('/join-requests/:requestId/withdraw', handle(async (req, actor, options) => {
     const request = required(await requests.findOneAndUpdate({
@@ -284,6 +234,33 @@ export function createWorkspaceRouter({ db, transaction, origin, ensureIndexes }
     await lockMembershipAccount(member.accountId, options);
     await teams.updateOne({ _id: team._id }, { $set: { leaderId: member.accountId } }, options);
     await record(actor, 'team.leadership_transferred', team._id, options);
+  }, empty));
+  router.delete('/teams/:teamId/members/:accountId', handle(async (req, actor, options) => {
+    const team = await lockTeam(id(req.params.teamId), options, actor._id);
+    const target = id(req.params.accountId);
+    if (String(team.leaderId) === target) throw fault(409);
+    const reason = label(req.body?.reason, 500);
+    const ids = ObjectId.isValid(target) ? [target, new ObjectId(target)] : [target];
+    const member = required(await memberships.findOneAndUpdate({ teamId: team._id,
+      accountId: { $in: ids }, active: true }, { $set: { active: false, endedAt: new Date() } }, options));
+    await teams.updateOne({ _id: team._id }, { $inc: { occupied: -1 } }, options);
+    await consents.deleteMany({ teamId: team._id }, options);
+    await notify(member.accountId, 'team_member_removed', team._id, options);
+    await record(actor, 'team.member_removed', target, options, reason);
+  }, empty));
+  router.patch('/ops/accounts/:accountId/suspension', handle(async (req, actor, options) => {
+    if (actor.role !== 'operator') throw fault(403);
+    const target = id(req.params.accountId);
+    if (String(actor._id) === target) throw fault(403);
+    if (typeof req.body?.suspended !== 'boolean') throw fault(400);
+    const reason = label(req.body?.reason, 500);
+    const ids = ObjectId.isValid(target) ? [target, new ObjectId(target)] : [target];
+    const account = required(await accounts.findOneAndUpdate({ _id: { $in: ids }, hiddenByDeletion: { $ne: true } },
+      { $set: { isSuspended: req.body.suspended, sessionsRevokedAt: new Date() } }, options));
+    await sessions.deleteMany({ accountId: account._id }, options);
+    if (req.body.suspended) await requests.updateMany({ applicantId: account._id, status: 'pending' },
+      { $set: { status: 'closed', decidedAt: new Date() } }, options);
+    await record(actor, req.body.suspended ? 'account.suspended' : 'account.restored', target, options, reason);
   }, empty));
   router.get('/teams/:teamId/roster', handle(async (req, actor) => {
     const teamId = id(req.params.teamId);
@@ -504,13 +481,13 @@ export function createWorkspaceRouter({ db, transaction, origin, ensureIndexes }
     await registrations.updateMany({ eventId }, { $set: { scheduleChangedAt: new Date() } }, options);
     await record(actor, 'event.schedule_changed', event.id, options);
   }, empty));
-  router.get('/me/notifications', handle((_req, actor) => notifications.find({ accountId: actor._id })
-    .sort({ createdAt: -1 }).limit(100).toArray()));
+  router.get('/me/notifications', handle((req, actor) => notifications.find({ accountId: actor._id })
+    .sort({ createdAt: -1, _id: 1 }).skip(req.listSkip).limit(req.listLimit).toArray()));
   router.post('/me/notifications/read', handle(async (_req, actor, options) => {
     await notifications.updateMany({ accountId: actor._id, read: false }, { $set: { read: true } }, options);
   }, empty));
-  router.get('/community/opportunities', handle(() => opportunities.find({ status: 'published' },
-    { projection: { authorId: 0 } }).sort({ createdAt: -1 }).limit(100).toArray(), anonymous));
+  router.get('/community/opportunities', handle((req) => opportunities.find({ status: 'published' },
+    { projection: { authorId: 0 } }).sort({ createdAt: -1, _id: 1 }).skip(req.listSkip).limit(req.listLimit).toArray(), anonymous));
   router.post('/community/opportunities', handle(async (req, actor, options) => {
     const sourceUrl = secureUrl(req.body?.sourceUrl);
     const url = new URL(sourceUrl);
@@ -525,7 +502,7 @@ export function createWorkspaceRouter({ db, transaction, origin, ensureIndexes }
     const opportunityId = id(req.params.opportunityId);
     required(await opportunities.findOne({ _id: opportunityId, status: 'published' }));
     return comments.find({ opportunityId, hidden: false }, { projection: { accountId: 0 } })
-      .sort({ createdAt: -1 }).limit(100).toArray();
+      .sort({ createdAt: -1, _id: 1 }).skip(req.listSkip).limit(req.listLimit).toArray();
   }, anonymous));
   router.post('/community/opportunities/:opportunityId/comments', handle(async (req, actor, options) => {
     const opportunityId = id(req.params.opportunityId);
@@ -563,9 +540,9 @@ export function createWorkspaceRouter({ db, transaction, origin, ensureIndexes }
     await reports.insertOne({ _id: reportId, eventId, reporterId: actor._id, reason, status: 'open', createdAt: new Date() }, options);
     return { id: reportId };
   }, create));
-  router.get('/ops/reports', handle((_req, actor) => {
+  router.get('/ops/reports', handle((req, actor) => {
     if (actor.role !== 'operator') throw fault(403);
-    return reports.find({ status: 'open' }).sort({ createdAt: 1 }).limit(100).toArray();
+    return reports.find({ status: 'open' }).sort({ createdAt: 1, _id: 1 }).skip(req.listSkip).limit(req.listLimit).toArray();
   }));
   router.patch('/ops/events/:eventId', handle(async (req, actor, options) => {
     if (actor.role !== 'operator') throw fault(403);

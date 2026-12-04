@@ -1,8 +1,9 @@
 import express from 'express';
 import { randomUUID } from 'node:crypto';
+import path from 'node:path';
 import { createEventRouter } from './routes/events.js';
 
-export function createApp({ checkDatabase, events, auth, workspace }) {
+export function createApp({ checkDatabase, events, auth, workspace, frontendDirectory }) {
   const app = express();
   app.disable('x-powered-by');
   app.use((req, res, next) => {
@@ -10,6 +11,8 @@ export function createApp({ checkDatabase, events, auth, workspace }) {
       'X-Request-Id': randomUUID(),
       'X-Content-Type-Options': 'nosniff',
       'Cache-Control': 'no-store',
+      'X-Frame-Options': 'DENY',
+      'Referrer-Policy': 'no-referrer',
     });
     next();
   });
@@ -30,6 +33,13 @@ export function createApp({ checkDatabase, events, auth, workspace }) {
   if (events) app.use('/api/v1/events', createEventRouter(events));
   if (auth) app.use('/api/v1/auth', auth);
   if (workspace) app.use('/api/v1', workspace);
+  if (frontendDirectory) {
+    app.use(express.static(frontendDirectory, { index: false }));
+    app.get('*', (req, res, next) => {
+      if (req.path === '/api' || req.path.startsWith('/api/')) return next();
+      res.sendFile(path.join(frontendDirectory, 'index.html'));
+    });
+  }
   app.use((_req, _res, next) => next(Object.assign(new Error('Route not found'), { status: 404 })));
   app.use((error, _req, res, next) => {
     if (res.headersSent) return next(error);

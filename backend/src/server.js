@@ -5,6 +5,9 @@ import { readConfig } from './config/env.js';
 import { createEventRepository } from './repositories/events.js';
 import { createAuthRouter } from './routes/auth.js';
 import { createWorkspaceRouter } from './routes/workspace.js';
+import { createMailDelivery } from './integrations/mail.js';
+import path from 'node:path';
+import { existsSync } from 'node:fs';
 
 async function start() {
   const { port, uri, database } = readConfig(process.env);
@@ -12,25 +15,11 @@ async function start() {
   const secure = process.env.NODE_ENV === 'production';
   const origin = new URL(process.env.WEB_ORIGIN ?? 'http://localhost:3000');
   if (secure && origin.protocol !== 'https:') throw new Error('WEB_ORIGIN must use HTTPS');
-  const deliveryUrl = process.env.VERIFICATION_DELIVERY_URL
-    ? new URL(process.env.VERIFICATION_DELIVERY_URL) : undefined;
-  const deliveryKey = process.env.VERIFICATION_DELIVERY_KEY;
-  if (deliveryUrl && (deliveryUrl.protocol !== 'https:' || !deliveryKey)) {
-    throw new Error('Verification delivery requires HTTPS and an API key');
+  const deliverLink = createMailDelivery(process.env, origin);
+  const frontendDirectory = process.env.SERVE_FRONTEND === 'true' ? path.resolve('dist') : undefined;
+  if (frontendDirectory && !existsSync(path.join(frontendDirectory, 'index.html'))) {
+    throw new Error('Build the frontend before starting the combined server');
   }
-  const deliverLink = (kind, urlKey) => deliveryUrl ? async ({ email, token }) => {
-    const link = new URL('/account', origin);
-    link.hash = kind + '=' + token;
-    const response = await fetch(deliveryUrl, {
-      method: 'POST',
-      redirect: 'error',
-      signal: AbortSignal.timeout(5000),
-      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + deliveryKey },
-      body: JSON.stringify({ email, [urlKey]: link.href }),
-    });
-    await response.body?.cancel();
-    if (!response.ok) throw new Error('Verification delivery failed');
-  } : undefined;
   let indexes;
   const ensureIndexes = () => {
     indexes ??= Promise.all([
@@ -77,6 +66,7 @@ async function start() {
     await ensureIndexes();
   };
   const app = createApp({
+    frontendDirectory,
     checkDatabase,
     events: createEventRepository(connection.db),
     workspace: createWorkspaceRouter({

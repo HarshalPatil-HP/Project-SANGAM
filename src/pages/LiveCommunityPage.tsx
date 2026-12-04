@@ -201,6 +201,18 @@ export function LiveCommunityPage() {
     </section>
     <section className={panel}>
       <h2 className="font-semibold">Operator review</h2>
+      <form className="grid gap-2" onSubmit={(event) => submit(event, async (body) => {
+        await request('/ops/accounts/' + encodeURIComponent(String(body.accountId)) + '/suspension',
+          'PATCH', { suspended: body.action === 'suspend', reason: body.reason });
+        setMessage('Account access updated.');
+      })}>
+        <label>Account ID<input className={input} name="accountId" required /></label>
+        <label>Access action<select className={input} name="action">
+          <option value="suspend">Suspend account</option><option value="restore">Restore account</option>
+        </select></label>
+        <label>Reason<input className={input} name="reason" required maxLength={500} /></label>
+        <button className={button} disabled={busy}>Update account access</button>
+      </form>
       <button className={button} disabled={busy} onClick={() => void run(async () => {
         setReports(await request<Report[]>('/ops/reports'));
       })}>Load event reports</button>

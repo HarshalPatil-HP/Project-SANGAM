@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 
 type EventRecord = { id: string; title: string; organizer: string; description: string; minTeamSize: number; maxTeamSize: number;
   regCloseIso: string; sourceUrl: string; registrationUrl: string; registrationMode: string; status: string };
@@ -25,6 +25,8 @@ const button = 'border border-light-outline-variant px-3 py-2 disabled:opacity-5
 const section = 'grid gap-3 border border-light-outline-variant p-4';
 
 export function LiveEventsPage() {
+  const params = useParams();
+  const location = useLocation();
   const [events, setEvents] = useState<EventRecord[]>([]);
   const [selected, setSelected] = useState<EventRecord>();
   const [teams, setTeams] = useState<Team[]>([]);
@@ -43,6 +45,19 @@ export function LiveEventsPage() {
   const [page, setPage] = useState(1);
   const [query, setQuery] = useState('');
   const [hasNext, setHasNext] = useState(false);
+  useEffect(() => {
+    if (!params.id) return;
+    let active = true;
+    const task = location.pathname.startsWith('/events/')
+      ? request<EventRecord>('/events/' + encodeURIComponent(params.id)).then(async (event) => {
+        const rows = await request<Team[]>('/teams?eventId=' + encodeURIComponent(event.id));
+        if (active) { setSelected(event); setTeams(rows); }
+      })
+      : request<Team & { openings: Opening[] }>('/teams/' + encodeURIComponent(params.id))
+        .then((result) => { if (active) setTeam(result); });
+    task.catch((error: Error) => { if (active) setMessage(error.message); });
+    return () => { active = false; };
+  }, [params.id, location.pathname]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -231,6 +246,14 @@ export function LiveEventsPage() {
               await request('/teams/' + item._id + '/transfer', 'POST', { accountId: member._id });
               await loadDashboard();
             })}>Transfer leadership</button>}
+          {memberId === item.leaderId && member._id !== memberId && <button className={button} disabled={busy}
+            onClick={() => void perform(async () => {
+              const reason = window.prompt('Reason for removing ' + member.name);
+              if (!reason?.trim()) return;
+              await request('/teams/' + item._id + '/members/' + member._id, 'DELETE', { reason });
+              setRoster({ teamId: item._id, members: await request('/teams/' + item._id + '/roster') });
+              await loadDashboard();
+            })}>Remove member</button>}
         </div>)}
         {memberId === item.leaderId && <form className="grid gap-2" onSubmit={(event) => submit(event, async (fields) => {
           await request('/teams/' + item._id + '/coordination', 'PATCH', { url: fields.get('url') });

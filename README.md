@@ -6,6 +6,8 @@
 
 ## Account backend
 
+SMTP delivery accepts `SMTP_HOST`, `SMTP_PORT` (587 or 465), `SMTP_USER`, `SMTP_PASSWORD`, and `SMTP_FROM` in the ignored `.env`. For Gmail use an app password. Configure `WEB_ORIGIN` to the URL users open so verification and recovery links reach the correct site. The normal navigation now opens the live backend screens.
+
 Run `npm run maintenance` periodically to deliver in-app reminders for saved events closing within 24 hours. Account erasure is disabled until you configure `ACCOUNT_RETENTION_DAYS` (1–3650). When enabled, the job permanently removes due accounts and cleans associated personal records. It retains historical audit IDs. Use the selected retention policy for backups separately.
 
 Install dependencies with `npm ci`. Copy `.env.example` to `.env` and set `MONGODB_URI` to a MongoDB replica set or sharded cluster. Set `WEB_ORIGIN` to the exact frontend origin. To send account mail, configure `VERIFICATION_DELIVERY_URL` and `VERIFICATION_DELIVERY_KEY` for an HTTPS service that accepts the payloads documented in [the API contract](docs/API_CONTRACT.md).

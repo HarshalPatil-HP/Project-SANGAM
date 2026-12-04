@@ -129,4 +129,12 @@ test('MongoDB enforces last-seat capacity and organizer ownership', {
   assert.equal((await (await fetch(url + commentsPath)).json()).data[0].text, 'Is this online?');
   assert.equal((await send('/ops/organizers/leader/decision', 3, { decision: 'revoked', reason: 'Grant ended' })).status, 204);
   assert.equal((await send('/host/events', 0, hostedEvent)).status, 403);
+  assert.equal((await interact('/community/opportunities?page=0', 1)).status, 400);
+  const suspensionPath = '/ops/accounts/two/suspension';
+  assert.equal((await interact(suspensionPath, 1, 'PATCH', { suspended: true, reason: 'Test' })).status, 403);
+  assert.equal((await interact(suspensionPath, 3, 'PATCH', { suspended: true, reason: 'Test' })).status, 204);
+  assert.equal((await interact('/me/join-requests', 2)).status, 401);
+  const before = (await db.collection('teams').findOne({ _id: registeredTeam })).occupied;
+  assert.equal((await interact('/teams/' + registeredTeam + '/members/two', 0, 'DELETE', { reason: 'Roster update' })).status, 204);
+  assert.equal((await db.collection('teams').findOne({ _id: registeredTeam })).occupied, before - 1);
 });

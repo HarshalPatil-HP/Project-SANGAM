@@ -15,8 +15,15 @@
 
 ## Remaining before full PRD sign-off
 
-1. [x] Verify login, profile editing, community publishing, and bookmarks in a real browser. Live team controls include roster, leadership transfer, coordination, leave/archive and saved-event history. Legacy prototype routes remain available alongside the live workspace.
-2. [ ] Verify account email links against a configured HTTPS email adapter and deployment origin. Use demo accounts for local evaluation without mail.
+- [x] Fix team-member removal, account suspension and restore, and session revocation.
+- [x] Extract identity services, request controller, workspace validation and pagination middleware.
+- [x] Add pagination to application queues, comments, community opportunities, report queues and notifications.
+- [x] Configure Render PORT, start command and health check.
+- [x] Serve the built frontend and API from one Render origin and verify SPA fallback against Atlas.
+- [x] Run six API tests with the MongoDB integration test enabled and no skipped tests.
+
+1. [x] Verify login, profile editing, community publishing, and bookmarks in a real browser. Main navigation and routes now use the live screens. Team controls include roster, leadership transfer, coordination, leave/archive and saved-event history.
+2. [ ] Supply SMTP credentials and verify actual signup and recovery delivery. SMTP and HTTPS adapters are implemented.
 3. [ ] Choose the deployment retention period and configure the maintenance schedule. Physical account erasure is implemented.
 4. [x] Add community reactions and bookmarks, organizer participation totals, saved-event reminders and skill-based recommendations.
 5. [ ] Run deployment acceptance checks for backups, monitoring, load, accessibility, and end-to-end browser behavior.

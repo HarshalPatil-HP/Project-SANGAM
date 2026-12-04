@@ -79,3 +79,10 @@ GET and POST `/api/v1/community/opportunities/:opportunityId/comments` list or a
 # Community preferences and participation reporting
 
 PUT or DELETE `/api/v1/community/opportunities/:opportunityId/reaction` or `/bookmark` adds or removes the member's mark. GET `/api/v1/me/community-marks` returns marks for visible posts. GET and PATCH `/api/v1/me/preferences` read and update boolean reminders and recommendations preferences. GET `/api/v1/me/recommendations` returns up to 20 live openings matching the member's skills when opted in. GET `/api/v1/host/events/:eventId/analytics` counts current native participants, distinct entries, and team entries for the authorized host.
+# Audit gap fixes
+
+DELETE `/api/v1/teams/:teamId/members/:accountId` requires the team's leader and a reason. It ends membership, frees capacity, clears pending registration consent and audits the action. The leader must transfer leadership to leave.
+
+PATCH `/api/v1/ops/accounts/:accountId/suspension` accepts a suspended boolean and reason. Operators can suspend or restore another account. Both actions revoke existing sessions.
+
+Application history, leader application queues, comments, public opportunities, report queues and notifications accept positive page and limit query parameters. Limit is capped at 100. Responses preserve their existing array format.

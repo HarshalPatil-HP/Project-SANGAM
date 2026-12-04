@@ -1,23 +1,10 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
-import { AppShell } from './components/AppShell';
-import { AppProvider } from './context/AppContext';
-import { AuthPage } from './pages/AuthPage';
+import { LiveShell } from './components/LiveShell';
+
 import { AccountPage } from './pages/AccountPage';
 import { LiveEventsPage } from './pages/LiveEventsPage';
 import { LiveCommunityPage } from './pages/LiveCommunityPage';
-import { CommunityPage } from './pages/CommunityPage';
-import { DashboardPage } from './pages/DashboardPage';
-import { EventDetailPage } from './pages/EventDetailPage';
-import { ExplorePage } from './pages/ExplorePage';
-import { HostDashboardPage } from './pages/HostDashboardPage';
-import { LandingPage } from './pages/LandingPage';
-import { LeaderWorkspacePage } from './pages/LeaderWorkspacePage';
-import { OpsQueuePage } from './pages/OpsQueuePage';
-import { ProfilePage } from './pages/ProfilePage';
-import { ReportPage } from './pages/ReportPage';
-import { TeamBuilderPage } from './pages/TeamBuilderPage';
-import { TeamProfilePage } from './pages/TeamProfilePage';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -61,31 +48,31 @@ function NotFoundPage() {
 
 export default function App() {
   return (
-    <AppProvider>
+
       <BrowserRouter>
         <ScrollToTop />
-        <AppShell>
+        <LiveShell>
           <Routes>
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/explore" element={<ExplorePage />} />
-            <Route path="/events/:id" element={<EventDetailPage />} />
-            <Route path="/teams" element={<TeamBuilderPage />} />
-            <Route path="/teams/:id" element={<TeamProfilePage />} />
-            <Route path="/workspace" element={<LeaderWorkspacePage />} />
-            <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/profile" element={<ProfilePage />} />
-            <Route path="/auth" element={<AuthPage />} />
+            <Route path="/" element={<LiveEventsPage />} />
+            <Route path="/explore" element={<LiveEventsPage />} />
+            <Route path="/events/:id" element={<LiveEventsPage />} />
+            <Route path="/teams" element={<LiveEventsPage />} />
+            <Route path="/teams/:id" element={<LiveEventsPage />} />
+            <Route path="/workspace" element={<LiveEventsPage />} />
+            <Route path="/dashboard" element={<LiveEventsPage />} />
+            <Route path="/profile" element={<AccountPage />} />
+            <Route path="/auth" element={<AccountPage />} />
             <Route path="/account" element={<AccountPage />} />
             <Route path="/live-events" element={<LiveEventsPage />} />
             <Route path="/live-community" element={<LiveCommunityPage />} />
-            <Route path="/report" element={<ReportPage />} />
-            <Route path="/ops" element={<OpsQueuePage />} />
-            <Route path="/community" element={<CommunityPage />} />
-            <Route path="/host" element={<HostDashboardPage />} />
+            <Route path="/report" element={<LiveEventsPage />} />
+            <Route path="/ops" element={<LiveCommunityPage />} />
+            <Route path="/community" element={<LiveCommunityPage />} />
+            <Route path="/host" element={<LiveCommunityPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
-        </AppShell>
+        </LiveShell>
       </BrowserRouter>
-    </AppProvider>
+
   );
 }

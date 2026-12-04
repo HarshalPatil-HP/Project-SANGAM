@@ -1,6 +1,10 @@
 import { MongoClient } from 'mongodb';
+import { setServers } from 'node:dns/promises';
 
 export function createDatabase(uri, name) {
+  if (process.env.MONGODB_DNS_SERVERS) {
+    setServers(process.env.MONGODB_DNS_SERVERS.split(',').map((server) => server.trim()));
+  }
   const client = new MongoClient(uri, { serverSelectionTimeoutMS: 3000 });
   return {
     db: client.db(name),
