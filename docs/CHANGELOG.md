@@ -11,3 +11,4 @@ Added team consent and registration, community comments, opening edits, and host
 Added engagement endpoints, organizer participation counts and the reminder and account-erasure maintenance job.
 Verified Atlas indexes and readiness, added SMTP delivery, and connected normal navigation and detail routes to live APIs.
 Fixed audit gaps for member removal, operator suspension, pagination, and deployment startup. Extracted identity services, workspace request control and validation. Verified the Render-style combined app against Atlas.
+Restored the original AppShell and all original page routes after a visual regression. Retained separate live backend routes and the Vercel API proxy.

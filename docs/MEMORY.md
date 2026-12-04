@@ -1,6 +1,7 @@
 # Project memory
 
 ## Latest milestone
+Original page components and AppShell restored after the user reported the design regression. Original routes use the prototype store. Live APIs remain reachable from /account, /live-events and /live-community. Integrating the original components with those APIs remains pending. Ten original routes rendered in Edge without JavaScript errors.
 Audit gap fixes add team removal, account suspension, pagination middleware, identity services, a workspace request controller and dedicated validators. Render configuration serves frontend and API from one origin. Six tests passed on the local replica set. Atlas and deployment startup smoke checks passed. SMTP has code support but no configured credentials or real delivery result.
 Atlas startup, indexes, readiness and catalogue reads verified. SMTP adapter added. Main routes and navigation now use live API screens. SMTP credentials are required to verify real mail delivery.
 Community marks, organizer totals and opt-in recommendations are live APIs. The maintenance command sends deadline reminders and can erase accounts after the configured retention period.
