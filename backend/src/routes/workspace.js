@@ -367,8 +367,9 @@ export function createWorkspaceRouter({ db, transaction, origin, ensureIndexes }
     if (!['approved', 'rejected', 'revoked'].includes(decision)) throw fault(400);
     const reason = label(req.body?.reason ?? '', 500, decision === 'rejected' ? 1 : 0);
     const ids = ObjectId.isValid(target) ? [target, new ObjectId(target)] : [target];
-    const grant = required(await organizers.findOne({ _id: { $in: ids },
-      status: decision === 'revoked' ? 'approved' : 'pending' }, options));
+    const grant = required(await organizers.findOne({ _id: { $in: ids } }, options));
+    if (grant.status === decision) return;
+    if (grant.status !== (decision === 'revoked' ? 'approved' : 'pending')) throw fault(409);
     await organizers.updateOne({ _id: grant._id }, { $set: { status: decision, decidedAt: new Date() } }, options);
     await record(actor, 'organizer.' + decision, target, options, reason);
     await notify(grant._id, 'organizer_' + decision, target, options);

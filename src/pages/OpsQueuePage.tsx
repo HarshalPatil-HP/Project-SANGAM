@@ -512,7 +512,7 @@ export const OpsQueuePage: React.FC = () => {
                   <div className="flex flex-wrap gap-3 pt-2">
                     <button
                       type="button"
-                      disabled={busyId === org.id}
+                      disabled={busyId === org.id || org.status !== 'pending'}
                       onClick={() => handleGrantDecision(org.id, 'approved')}
                       className="px-5 min-h-[44px] bg-light-primary text-light-on-primary font-label text-label-md"
                     >
@@ -520,7 +520,7 @@ export const OpsQueuePage: React.FC = () => {
                     </button>
                     <button
                       type="button"
-                      disabled={busyId === org.id}
+                      disabled={busyId === org.id || org.status !== 'pending'}
                       onClick={() => handleGrantDecision(org.id, 'rejected')}
                       className="px-5 min-h-[44px] border border-light-error text-light-error font-label text-label-md"
                     >
@@ -528,7 +528,7 @@ export const OpsQueuePage: React.FC = () => {
                     </button>
                     <button
                       type="button"
-                      disabled={busyId === org.id}
+                      disabled={busyId === org.id || org.status !== 'approved'}
                       onClick={() => handleGrantDecision(org.id, 'revoked')}
                       className="px-5 min-h-[44px] border border-light-outline-variant font-label text-label-md hover:border-light-on-surface"
                     >

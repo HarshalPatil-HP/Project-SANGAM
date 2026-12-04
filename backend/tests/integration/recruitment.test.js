@@ -93,6 +93,8 @@ test('MongoDB enforces last-seat capacity and organizer ownership', {
   assert.equal((await send('/ops/organizers/leader/decision', 1, { decision: 'approved', reason: 'Verified' })).status, 403);
   assert.equal((await send('/ops/organizers/leader/decision', 3, { decision: 'rejected', reason: '   ' })).status, 400);
   assert.equal((await send('/ops/organizers/leader/decision', 3, { decision: 'approved' })).status, 204);
+  assert.equal((await send('/ops/organizers/leader/decision', 3, { decision: 'approved' })).status, 204);
+  assert.equal((await send('/ops/organizers/leader/decision', 3, { decision: 'rejected', reason: 'Already approved' })).status, 409);
   const eventId = await created(await send('/host/events', 0, hostedEvent));
   const entryId = await created(await send('/events/' + eventId + '/registrations', 1, { confirm: true }));
   assert.equal((await db.collection('event_registrations').findOne({ _id: entryId })).accountId, 'one');
