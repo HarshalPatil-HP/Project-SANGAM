@@ -5,6 +5,7 @@ import { LiveShell } from './components/LiveShell';
 import { AccountPage } from './pages/AccountPage';
 import { LiveEventsPage } from './pages/LiveEventsPage';
 import { LiveCommunityPage } from './pages/LiveCommunityPage';
+import { LandingPage } from './pages/LandingPage';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -53,7 +54,7 @@ export default function App() {
         <ScrollToTop />
         <LiveShell>
           <Routes>
-            <Route path="/" element={<LiveEventsPage />} />
+            <Route path="/" element={<LandingPage />} />
             <Route path="/explore" element={<LiveEventsPage />} />
             <Route path="/events/:id" element={<LiveEventsPage />} />
             <Route path="/teams" element={<LiveEventsPage />} />

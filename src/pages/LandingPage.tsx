@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ScrollReveal } from '../components/ScrollReveal';
-import { SeatMatrix } from '../components/SeatMatrix';
-import { useAppStore } from '../context/AppContext';
-import { getTeamRemainingSeats } from '../store/hackaddaStore';
+import { request } from './LiveEventsPage';
+import type { HackathonEvent } from '../types/hackadda';
+type PublicTeam = { _id: string; eventId: string; name: string; capacity: number; occupied: number };
+type LiveEvent = HackathonEvent & { timeZone?: string };
 
 type BranchKey = 'participant' | 'leader' | 'organizer';
 
@@ -126,7 +127,9 @@ const BRANCH_DATA: Record<
 };
 
 export const LandingPage: React.FC = () => {
-  const { store } = useAppStore();
+  const [events, setEvents] = useState<LiveEvent[]>([]);
+  const [teams, setTeams] = useState<PublicTeam[]>([]);
+  const [loadError, setLoadError] = useState('');
   const stageRef = useRef<HTMLDivElement | null>(null);
   const flowSectionRef = useRef<HTMLDivElement | null>(null);
   const [tilt, setTilt] = useState({ dx: 0, dy: 0 });
@@ -134,15 +137,18 @@ export const LandingPage: React.FC = () => {
   const [flowProgress, setFlowProgress] = useState(0.35);
   const [activeBranch, setActiveBranch] = useState<BranchKey>('participant');
 
-  const liveEvents = store.events.filter((e) => e.status === 'published').slice(0, 3);
-  const oneSeatTeams = store.teams
-    .filter((t) => t.status === 'recruiting' && getTeamRemainingSeats(t) === 1)
-    .slice(0, 2);
+  const liveEvents = events.filter((event) => event.status === 'published').slice(0, 3);
+  const oneSeatTeams = teams.filter((team) => team.capacity - team.occupied === 1).slice(0, 2);
 
-  const openEventsCount = store.events.filter((e) => e.status === 'published').length;
-  const oneSeatTeamsCount = store.teams.filter(
-    (t) => t.status === 'recruiting' && getTeamRemainingSeats(t) === 1
-  ).length;
+  const openEventsCount = events.filter((event) => event.status === 'published').length;
+  const oneSeatTeamsCount = teams.filter((team) => team.capacity - team.occupied === 1).length;
+  useEffect(() => {
+    let active = true;
+    Promise.all([request<{ items: LiveEvent[] }>('/events?limit=50'), request<PublicTeam[]>('/teams')])
+      .then(([catalogue, roster]) => { if (active) { setEvents(catalogue.items); setTeams(roster); } })
+      .catch(() => { if (active) setLoadError('Live opportunities could not be loaded. Please try Explore again.'); });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     const prefersReduced =
@@ -184,6 +190,7 @@ export const LandingPage: React.FC = () => {
 
   return (
     <div className="max-w-[1280px] w-full mx-auto px-5 sm:px-8 py-10 lg:py-16 flex flex-col gap-16 lg:gap-24">
+      {loadError && <p role="status">{loadError}</p>}
       {/* SECTION 1: HERO + 3D LAYERED SHOWCASE */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center border-b border-light-on-surface pb-14 lg:pb-20">
         <div className="lg:col-span-6 flex flex-col gap-6">
@@ -719,7 +726,7 @@ export const LandingPage: React.FC = () => {
                       {ev.sourceLabel}
                     </span>
                     <span className="font-semibold text-light-primary tabular-nums">
-                      Closes {ev.regCloseDisplay}
+                      Closes {new Date(ev.regCloseIso).toLocaleString('en-IN', { timeZone: ev.timeZone || 'Asia/Kolkata' })}
                     </span>
                   </div>
                   <Link
@@ -743,10 +750,10 @@ export const LandingPage: React.FC = () => {
             </h3>
             <div className="flex flex-col gap-5">
               {oneSeatTeams.map((team) => {
-                const ev = store.events.find((e) => e.id === team.eventId);
+                const ev = events.find((event) => event.id === team.eventId);
                 return (
                   <article
-                    key={team.id}
+                    key={team._id}
                     className="bg-light-surface-container-lowest border border-light-on-surface p-5 flex flex-col gap-4"
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -762,13 +769,13 @@ export const LandingPage: React.FC = () => {
                         1 SEAT LEFT
                       </span>
                     </div>
-                    <SeatMatrix team={team} compact />
+                    <p className="font-mono text-mono-sm">{team.occupied} of {team.capacity} seats filled</p>
                     <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-light-outline-variant">
                       <span className="font-mono text-mono-sm text-light-primary font-semibold">
-                        Needs: {team.missingSkills.join(', ')}
+                        Review the team's open roles
                       </span>
                       <Link
-                        to={`/teams/${team.id}`}
+                        to={`/teams/${team._id}`}
                         className="px-4 min-h-[44px] inline-flex items-center bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container"
                       >
                         Inspect &amp; apply
