@@ -4,6 +4,7 @@ import { createDatabase } from './config/database.js';
 import { readConfig } from './config/env.js';
 import { createEventRepository } from './repositories/events.js';
 import { createAuthRouter } from './routes/auth.js';
+import { createWorkspaceRouter } from './routes/workspace.js';
 
 async function start() {
   const { port, uri, database } = readConfig(process.env);
@@ -38,6 +39,22 @@ async function start() {
       connection.db.collection('accounts').createIndex({ 'reset.hash': 1 }, { sparse: true }),
       connection.db.collection('sessions').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
       connection.db.collection('auth_attempts').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+      connection.db.collection('events').createIndex({ id: 1 }, { unique: true }),
+      connection.db.collection('events').createIndex({ eventStartIso: 1, id: 1 }),
+      connection.db.collection('event_saves').createIndex({ accountId: 1, eventId: 1 }, { unique: true }),
+      connection.db.collection('memberships').createIndex({ accountId: 1, eventId: 1 },
+        { unique: true, partialFilterExpression: { active: true } }),
+      connection.db.collection('memberships').createIndex({ teamId: 1, active: 1 }),
+      connection.db.collection('teams').createIndex({ eventId: 1, archived: 1, _id: 1 }),
+      connection.db.collection('teams').createIndex({ leaderId: 1, archived: 1 }),
+      connection.db.collection('openings').createIndex({ teamId: 1, closesAt: 1 }),
+      connection.db.collection('join_requests').createIndex({ applicantId: 1, openingId: 1 },
+        { unique: true, partialFilterExpression: { status: 'pending' } }),
+      connection.db.collection('join_requests').createIndex({ teamId: 1, createdAt: -1 }),
+      connection.db.collection('join_requests').createIndex({ eventId: 1, status: 1, applicantId: 1 }),
+      connection.db.collection('reports').createIndex({ status: 1, createdAt: 1 }),
+      connection.db.collection('reports').createIndex({ reporterId: 1, eventId: 1 },
+        { unique: true, partialFilterExpression: { status: 'open' } }),
     ]).catch((error) => {
       indexes = undefined;
       throw error;
@@ -51,6 +68,9 @@ async function start() {
   const app = createApp({
     checkDatabase,
     events: createEventRepository(connection.db),
+    workspace: createWorkspaceRouter({
+      db: connection.db, transaction: connection.transaction, origin: origin.origin, ensureIndexes,
+    }),
     auth: createAuthRouter(connection.db, {
       origin: origin.origin, secure, ensureIndexes,
       deliverVerification: deliverLink('verify', 'verificationUrl'),

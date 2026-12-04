@@ -10,6 +10,10 @@ Install dependencies with `npm ci`. Copy `.env.example` to `.env` and set `MONGO
 
 Run `npm run dev:api` and `npm run dev` in separate terminals and open `/account` in the frontend. Vite forwards `/api` to the backend. For deployment, serve the built frontend and forward `/api` to `npm run start:api` under the same HTTPS origin. Run `npm run test:api` for HTTP checks and `npm run lint` for TypeScript checks.
 
+Open `/live-events` for the MongoDB catalogue and team recruitment. An existing verified account needs the stored `operator` role before it can publish through the operator API. Assign that role through trusted database administration for your environment. The application provides no public role assignment.
+
+Set `MONGODB_TEST_URI` to a dedicated test replica set before running `npm run test:api` to include the concurrency test. The test creates and drops its own randomly named database.
+
 This contains everything you need to run your app locally.
 
 View your app in AI Studio: https://ai.studio/apps/e10fe518-3591-4e4f-b03e-f596243b1db8

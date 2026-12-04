@@ -19,3 +19,11 @@
 - [x] Implement password recovery and revoke prior sessions when reset completes.
 - [ ] Verify the account portal against live MongoDB and email delivery.
 - [ ] Implement account deletion and scoped resource authorization.
+# Workspace milestone
+
+- [x] Add MongoDB event curation, bookmarks, team creation and recruitment decisions.
+- [x] Add event reporting, basic operator moderation and account deletion intake.
+- [x] Connect live React event browsing and recruitment flows.
+- [ ] Finish opening editing, deadlines, retention processing, report operations and migrate all prototype pages to the live APIs.
+- [ ] Implement organization approvals, community posts, native registrations and notifications.
+- [ ] Configure external email delivery and verify a deployed signup/recovery loop.

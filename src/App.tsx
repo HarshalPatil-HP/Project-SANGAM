@@ -4,6 +4,7 @@ import { AppShell } from './components/AppShell';
 import { AppProvider } from './context/AppContext';
 import { AuthPage } from './pages/AuthPage';
 import { AccountPage } from './pages/AccountPage';
+import { LiveEventsPage } from './pages/LiveEventsPage';
 import { CommunityPage } from './pages/CommunityPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { EventDetailPage } from './pages/EventDetailPage';
@@ -74,6 +75,7 @@ export default function App() {
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/auth" element={<AuthPage />} />
             <Route path="/account" element={<AccountPage />} />
+            <Route path="/live-events" element={<LiveEventsPage />} />
             <Route path="/report" element={<ReportPage />} />
             <Route path="/ops" element={<OpsQueuePage />} />
             <Route path="/community" element={<CommunityPage />} />

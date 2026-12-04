@@ -2,7 +2,7 @@ import express from 'express';
 import { randomUUID } from 'node:crypto';
 import { createEventRouter } from './routes/events.js';
 
-export function createApp({ checkDatabase, events, auth }) {
+export function createApp({ checkDatabase, events, auth, workspace }) {
   const app = express();
   app.disable('x-powered-by');
   app.use((req, res, next) => {
@@ -29,13 +29,15 @@ export function createApp({ checkDatabase, events, auth }) {
 
   if (events) app.use('/api/v1/events', createEventRouter(events));
   if (auth) app.use('/api/v1/auth', auth);
+  if (workspace) app.use('/api/v1', workspace);
   app.use((_req, _res, next) => next(Object.assign(new Error('Route not found'), { status: 404 })));
   app.use((error, _req, res, next) => {
     if (res.headersSent) return next(error);
     const [status, code, message] = ({
       400: [400, 'INVALID_REQUEST', 'Invalid request input'],
       401: [401, 'UNAUTHENTICATED', 'Invalid credentials or session'],
-      403: [403, 'FORBIDDEN', 'Request origin denied'],
+      403: [403, 'FORBIDDEN', 'Action is not permitted'],
+      409: [409, 'CONFLICT', 'The action conflicts with current state'],
       404: [404, 'NOT_FOUND', 'Route not found'],
       413: [413, 'PAYLOAD_TOO_LARGE', 'Request body exceeds the limit'],
       429: [429, 'RATE_LIMITED', 'Too many requests'],

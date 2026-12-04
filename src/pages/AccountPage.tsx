@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 
 type Action = 'login' | 'register' | 'verify' | 'password-reset' | 'password-reset/confirm';
 type Profile = { name: string; college: string; introduction: string; skills: string[]; availability: string };
@@ -81,6 +82,7 @@ export function AccountPage() {
   const button = 'min-h-[44px] border px-4 py-2 disabled:opacity-50';
   return (
     <main className="mx-auto max-w-lg px-5 py-12">
+      <Link className="mb-4 inline-block underline" to="/live-events">Browse live events and teams</Link>
       <h1 className="mb-5 text-2xl font-semibold">{profile ? 'Your account profile' : labels[action]}</h1>
       {!profile && (
         <nav className="mb-5 flex flex-wrap gap-2" aria-label="Account actions">

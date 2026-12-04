@@ -11,8 +11,18 @@ function fail(status) {
   throw Object.assign(new Error('Authentication request failed'), { status });
 }
 
-function sessionToken(req) {
+export function sessionToken(req) {
   return (req.headers.cookie ?? '').match(/(?:^|;\s*)hackadda_session=([a-f0-9]{64})(?:;|$)/)?.[1];
+}
+
+export async function sessionAccountFilter(sessions, req, options) {
+  const token = sessionToken(req);
+  if (!token) fail(401);
+  const session = await sessions.findOne({ _id: digest(token), expiresAt: { $gt: new Date() } }, options);
+  if (!session) fail(401);
+  return { _id: session.accountId, emailVerified: true,
+    $or: [{ sessionsRevokedAt: { $exists: false } }, { sessionsRevokedAt: { $lt: session.issuedAt ?? new Date(0) } }],
+    isSuspended: { $ne: true }, hiddenByDeletion: { $ne: true } };
 }
 
 export async function hashPassword(password) {
@@ -157,13 +167,7 @@ export function createAuthRouter(db, { origin, secure, ensureIndexes, deliverVer
   }));
 
   async function activeAccount(req) {
-    const token = sessionToken(req);
-    if (!token) fail(401);
-    const session = await sessions.findOne({ _id: digest(token), expiresAt: { $gt: new Date() } });
-    if (!session) fail(401);
-    return { _id: session.accountId, emailVerified: true,
-      $or: [{ sessionsRevokedAt: { $exists: false } }, { sessionsRevokedAt: { $lt: session.issuedAt ?? new Date(0) } }],
-      isSuspended: { $ne: true }, hiddenByDeletion: { $ne: true } };
+    return sessionAccountFilter(sessions, req);
   }
 
   router.get('/session', run(async (req, res) => {

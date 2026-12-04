@@ -3,7 +3,7 @@ const publicFields = [
   'id', 'code', 'title', 'organizer', 'sourceLabel', 'sourceUrl',
   'registrationUrl', 'registrationSiteName', 'registrationMode', 'nativeIntakeOpen',
   'mode', 'city', 'eligibility', 'minTeamSize', 'maxTeamSize', 'regCloseIso',
-  'regCloseDisplay', 'eventStartIso', 'eventEndIso', 'eventDatesDisplay', 'status',
+  'regCloseDisplay', 'eventStartIso', 'eventEndIso', 'eventDatesDisplay', 'status', 'regOpenIso', 'timeZone',
   'description', 'themes', 'techTags', 'rules', 'prizes', 'schedule',
   'contributorName', 'datesPending', 'announcements', 'correctionNote',
 ];

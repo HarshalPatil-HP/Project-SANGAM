@@ -1,5 +1,8 @@
 # Project memory
 
+## Latest milestone
+MongoDB workspace APIs support curated events, saved events, transactional recruitment, reports, and account deletion intake. React `/live-events` uses live catalogue and recruitment APIs. The original prototype routes still use fixture data. Database concurrency is covered by an opt-in replica-set test.
+
 ## Current state
 Express and MongoDB bootstrap, health endpoints, public catalogue reads, and login/session/logout for verified accounts are implemented. React still uses the prototype store.
 

@@ -19,3 +19,30 @@ GET `/api/v1/events/:id` returns `{success:true,data:event}`. Both endpoints all
 # Password recovery
 
 `POST /api/v1/auth/password-reset` accepts an email and returns 202 with the same body for known and unknown accounts. The delivery endpoint receives `email` and `resetUrl`. `POST /api/v1/auth/password-reset/confirm` accepts the link token and a replacement password. It returns 204 and revokes older sessions on success, or 400 for an invalid, expired or consumed token.
+# MVP workspace
+
+Routes below are under `/api/v1`. Member writes require the session cookie and configured origin. Operator routes require the stored operator role.
+
+| Method and path | Input and result |
+| --- | --- |
+| GET /me/saved-events | Saved event IDs |
+| PUT or DELETE /me/saved-events/:eventId | Bookmark or remove, 204 |
+| GET /teams and GET /teams/:teamId | Public catalogue, optional eventId filter on list. Detail includes open positions. |
+| POST /teams | eventId, name, description, capacity. Returns ID, 201. |
+| POST /teams/:teamId/openings | Leader supplies title, skill, seats and UTC closesAt. Returns ID, 201. |
+| POST /teams/:teamId/openings/:openingId/requests | Applicant supplies introduction. Returns ID, 201. |
+| GET /me/join-requests and GET /teams/:teamId/join-requests | Own application history or leader's queue |
+| POST /teams/:teamId/join-requests/:requestId/decision | Leader supplies decision as accepted or declined |
+| POST /join-requests/:requestId/withdraw | Withdraw own pending request, 204 |
+| GET /me/teams and GET /teams/:teamId/roster | Active memberships or same-team roster. Coordination links appear only in own teams. |
+| PATCH /teams/:teamId/coordination | Leader supplies HTTPS url, 204 |
+| POST /teams/:teamId/transfer | Leader supplies current member accountId, 204 |
+| POST /teams/:teamId/leave and POST /teams/:teamId/archive | Non-leader leaves or leader archives, 204 |
+| DELETE /me/account | confirm true. Hides account and revokes sessions, 204. |
+| POST /ops/events | title, organizer, description, registrationSiteName, HTTPS sourceUrl and registrationUrl, UTC regOpenIso, regCloseIso, eventStartIso and eventEndIso, timeZone, mode, city, eligibility, minTeamSize, maxTeamSize and reason. Returns ID, 201. |
+| PATCH /ops/events/:eventId | title, description, registrationUrl or status with reason, 204 |
+| POST /events/:eventId/reports | Report reason, 201 |
+| GET /ops/reports | Open report queue |
+| POST /ops/reports/:reportId/resolve | action hide or dismiss and reason, 204 |
+
+Invalid input returns 400. Missing sessions return 401, denied actions return 403 or scoped 404, and current-state or uniqueness conflicts return 409.
