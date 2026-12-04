@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   confirmPasswordReset,
+  completePendingVerification,
   createAccount,
   openVerificationLink,
   requestPasswordReset,
@@ -96,7 +97,7 @@ export const AuthPage: React.FC = () => {
       return;
     }
     if (!res.member) {
-      setAuthNotice('Email verified. Sign in to continue.');
+      setAuthNotice('Email verified. Sign in on this device, or return to your other device and sign in there.');
       setView('signin');
       return;
     }
@@ -105,6 +106,23 @@ export const AuthPage: React.FC = () => {
       text: 'Email verified and account activated! Redirecting...',
     });
     setTimeout(() => navigate(returnTo), 700);
+  };
+
+  const handleContinueAfterVerification = async () => {
+    setBusy(true);
+    const res = await completePendingVerification();
+    setBusy(false);
+    if (res.ok) {
+      navigate(returnTo);
+      return;
+    }
+    if ('needsSignIn' in res && res.needsSignIn) {
+      setLoginEmail(pendingEmail);
+      setAuthNotice('Sign in with your email and password to continue after verification.');
+      setView('signin');
+      return;
+    }
+    setVerifyFeedback({ kind: 'err', text: 'Could not sign in yet. Finish email verification first, then try again. You can also use the Sign in tab.' });
   };
 
   const handleResendVerification = async () => {
@@ -378,6 +396,16 @@ export const AuthPage: React.FC = () => {
               >
                 Go to Create account
               </button>
+            )}
+
+            {pendingEmail && (
+              <div className="flex flex-col gap-3">
+                <p className="font-body text-body-sm text-light-on-surface-variant">Verified on your phone or another browser? Continue here to sign in on this device.</p>
+                <button type="button" disabled={busy} onClick={handleContinueAfterVerification}
+                  className="w-full min-h-[44px] bg-light-primary text-light-on-primary font-label text-label-md">
+                  {busy ? 'Checking...' : "I've verified my email"}
+                </button>
+              </div>
             )}
 
             {verifyFeedback && (

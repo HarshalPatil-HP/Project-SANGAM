@@ -157,6 +157,7 @@ export async function signInMember(
 }> {
   try {
     await api("/auth/login", "POST", { email, password });
+    pendingSignup = null;
     await refreshBackendState();
     return { ok: true, member: getCurrentMember() ?? undefined };
   } catch (error) {
@@ -191,6 +192,11 @@ export async function createAccount(input: {
       error: error instanceof Error ? error.message : "Request failed",
     };
   }
+}
+
+export async function completePendingVerification() {
+  if (!pendingSignup) return { ok: false, needsSignIn: true };
+  return signInMember(pendingSignup.email, pendingSignup.password);
 }
 
 export async function openVerificationLink(
