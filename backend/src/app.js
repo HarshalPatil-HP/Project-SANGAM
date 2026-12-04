@@ -50,6 +50,13 @@ export function createApp({ checkDatabase, events, auth, workspace, frontendDire
         errors: [],
       });
     }
+    if (error.publicCode === 'EMAIL_DELIVERY_FAILED') {
+      return res.status(503).json({
+        success: false, code: 'EMAIL_DELIVERY_FAILED',
+        message: 'The email provider could not send the verification email. Check the API key and verified sender configuration.',
+        errors: [],
+      });
+    }
     const [status, code, message] = ({
       400: [400, 'INVALID_REQUEST', 'Invalid request input'],
       401: [401, 'UNAUTHENTICATED', 'Invalid credentials or session'],

@@ -78,7 +78,7 @@ export function createAuthRouter(db, { origin, secure, ensureIndexes, deliverVer
     } catch {
       await accounts.updateOne({ email, 'verification.hash': verificationHash },
         { $set: { 'verification.expiresAt': now } });
-      fail(503);
+      fail(503, 'EMAIL_DELIVERY_FAILED');
     }
     res.status(202).json({ success: true });
   }));
@@ -104,7 +104,10 @@ export function createAuthRouter(db, { origin, secure, ensureIndexes, deliverVer
       { $set: { verification: { hash: digest(token), expiresAt: new Date(Date.now() + 30 * 60_000) } } },
       { projection: { email: 1 } });
     if (account && demoVerification) return res.status(202).json({ success: true, data: { token } });
-    if (account) await deliverVerification({ email: account.email, token });
+    if (account) {
+      try { await deliverVerification({ email: account.email, token }); }
+      catch { fail(503, 'EMAIL_DELIVERY_FAILED'); }
+    }
     res.status(202).json({ success: true });
   }));
 

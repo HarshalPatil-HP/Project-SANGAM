@@ -37,7 +37,10 @@ export function createMailDelivery(env, origin, sendRequest = fetch) {
         }),
       });
       await response.body?.cancel();
-      if (!response.ok) throw new Error('Email delivery failed');
+      if (!response.ok) {
+        console.error(JSON.stringify({ event: 'email_delivery_failed', provider: 'brevo', status: response.status }));
+        throw new Error('Email delivery failed');
+      }
       return;
     }
     if (transport) {
