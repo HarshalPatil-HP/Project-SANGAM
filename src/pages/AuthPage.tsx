@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   confirmPasswordReset,
   completePendingVerification,
@@ -13,9 +13,8 @@ import {
 type AuthView = 'signin' | 'signup' | 'verify' | 'reset';
 
 export const AuthPage: React.FC = () => {
-  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const returnTo = searchParams.get('returnTo') || '/dashboard';
+  const returnTo = '/';
 
   const [incomingLink] = useState(() => new URLSearchParams(window.location.hash.slice(1)));
   const [view, setView] = useState<AuthView>(incomingLink.has('verify') ? 'verify' : incomingLink.has('reset') ? 'reset' : 'signin');
@@ -205,11 +204,6 @@ export const AuthPage: React.FC = () => {
               <p className="font-body text-body-sm text-light-on-surface-variant leading-relaxed">
                 Sign in with your email and password to apply to teams or manage your roster.
               </p>
-              {returnTo !== '/dashboard' && (
-                <p className="font-mono text-mono-sm text-light-primary mt-1">
-                  Will return to: {returnTo}
-                </p>
-              )}
             </div>
 
             <form onSubmit={handleSignIn} className="flex flex-col gap-5">
