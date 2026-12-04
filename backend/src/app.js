@@ -1,0 +1,48 @@
+import express from 'express';
+import { randomUUID } from 'node:crypto';
+import { createEventRouter } from './routes/events.js';
+
+export function createApp({ checkDatabase, events, auth }) {
+  const app = express();
+  app.disable('x-powered-by');
+  app.use((req, res, next) => {
+    res.set({
+      'X-Request-Id': randomUUID(),
+      'X-Content-Type-Options': 'nosniff',
+      'Cache-Control': 'no-store',
+    });
+    next();
+  });
+  app.use(express.json({ limit: '32kb' }));
+
+  app.get('/api/v1/health/live', (_req, res) => {
+    res.json({ success: true, data: { status: 'live' } });
+  });
+  app.get('/api/v1/health/ready', async (_req, res, next) => {
+    try {
+      await checkDatabase();
+      res.json({ success: true, data: { status: 'ready' } });
+    } catch {
+      next(Object.assign(new Error('Database unavailable'), { status: 503 }));
+    }
+  });
+
+  if (events) app.use('/api/v1/events', createEventRouter(events));
+  if (auth) app.use('/api/v1/auth', auth);
+  app.use((_req, _res, next) => next(Object.assign(new Error('Route not found'), { status: 404 })));
+  app.use((error, _req, res, next) => {
+    if (res.headersSent) return next(error);
+    const [status, code, message] = ({
+      400: [400, 'INVALID_REQUEST', 'Invalid request input'],
+      401: [401, 'UNAUTHENTICATED', 'Invalid credentials or session'],
+      403: [403, 'FORBIDDEN', 'Request origin denied'],
+      404: [404, 'NOT_FOUND', 'Route not found'],
+      413: [413, 'PAYLOAD_TOO_LARGE', 'Request body exceeds the limit'],
+      429: [429, 'RATE_LIMITED', 'Too many requests'],
+      503: [503, 'NOT_READY', 'Database unavailable'],
+    })[error.status] ?? [500, 'INTERNAL_ERROR', 'Request could not be completed'];
+    if (status >= 500) console.error(JSON.stringify({ status, code, requestId: res.get('X-Request-Id'), timestamp: new Date().toISOString() }));
+    res.status(status).json({ success: false, code, message, errors: [] });
+  });
+  return app;
+}

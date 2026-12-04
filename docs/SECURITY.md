@@ -1,0 +1,3 @@
+# Security
+
+The architecture specifies opaque revocable sessions in HttpOnly, Secure, SameSite cookies. Use adaptive password hashing and digest one-time tokens. Validate write origins and restrict CORS when deployment uses separate origins. Apply security headers, body limits and auth throttling. Authorize objects and organization scope on every protected operation. Allowlist writable fields and construct database queries from parsed primitives. Keep secrets in deployment configuration. Logs and API responses exclude credentials, tokens, private links and stack traces. Uploads require an approved storage and validation policy before enabling them.

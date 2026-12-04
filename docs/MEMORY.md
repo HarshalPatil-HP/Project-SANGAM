@@ -1,0 +1,25 @@
+# Project memory
+
+## Current state
+Express and MongoDB bootstrap, health endpoints, public catalogue reads, and login/session/logout for verified accounts are implemented. React still uses the prototype store.
+
+## Completed
+HTTP checks cover health, catalogue pagination, search validation and public visibility filters.
+
+## In progress
+MVP backend. Identity, event curation and team workflows remain pending.
+
+## Important decisions
+MongoDB replaces the relational design. Use transaction-capable deployment and scoped application authorization.
+
+## Important constraints
+Do not import prototype accounts or passwords. Only published catalogue fields may leave public routes.
+
+## Known issues
+Live database and mail delivery have not been verified. No MongoDB connection or mail provider is configured in the workspace.
+
+## Next actions
+Verify the React account portal with live MongoDB and mail delivery, then implement event curation, saved events and recruitment. Verification and password recovery use 30-minute single-use digests and an HTTPS delivery adapter. Password recovery invalidates existing sessions. The account portal lives at `/account`; team and dashboard pages still use prototype state.
+
+## Important files
+`backend/src/app.js` composes routes. `backend/src/repositories/events.js` restricts catalogue reads. `docs/API_CONTRACT.md` records HTTP behavior.
