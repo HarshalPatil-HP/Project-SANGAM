@@ -9,8 +9,8 @@ const cookieName = 'hackadda_session';
 const lifetime = 8 * 60 * 60 * 1000;
 const digest = (token) => createHash('sha256').update(token).digest('hex');
 
-function fail(status) {
-  throw Object.assign(new Error('Authentication request failed'), { status });
+function fail(status, code) {
+  throw Object.assign(new Error('Authentication request failed'), { status, publicCode: code });
 }
 
 export function createAuthRouter(db, { origin, secure, ensureIndexes, deliverVerification, deliverReset, demoVerification = false }) {
@@ -56,7 +56,7 @@ export function createAuthRouter(db, { origin, secure, ensureIndexes, deliverVer
     const { email, password } = credentials(req.body);
     const name = req.body.name?.trim?.();
     if (typeof name !== 'string' || !name || name.length > 80 || password.length < 12) fail(400);
-    if (!deliverVerification && !demoVerification) fail(503);
+    if (!deliverVerification && !demoVerification) fail(503, 'EMAIL_NOT_CONFIGURED');
     await throttle(req, res, 'register', 5);
     const token = randomBytes(32).toString('hex');
     const verificationHash = digest(token);
@@ -97,7 +97,7 @@ export function createAuthRouter(db, { origin, secure, ensureIndexes, deliverVer
   router.post('/resend-verification', run(async (req, res) => {
     const email = req.body?.email;
     if (typeof email !== 'string' || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) fail(400);
-    if (!demoVerification && !deliverVerification) fail(503);
+    if (!demoVerification && !deliverVerification) fail(503, 'EMAIL_NOT_CONFIGURED');
     await throttle(req, res, 'resend', 5);
     const token = randomBytes(32).toString('hex');
     const account = await accounts.findOneAndUpdate({ email: email.trim().toLowerCase(), emailVerified: false },
@@ -111,7 +111,7 @@ export function createAuthRouter(db, { origin, secure, ensureIndexes, deliverVer
   router.post('/password-reset', run(async (req, res) => {
     const email = req.body?.email;
     if (typeof email !== 'string' || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) fail(400);
-    if (!deliverReset) fail(503);
+    if (!deliverReset) fail(503, 'EMAIL_NOT_CONFIGURED');
     await throttle(req, res, 'reset', 5);
     const token = randomBytes(32).toString('hex');
     const hash = digest(token);

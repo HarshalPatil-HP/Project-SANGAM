@@ -43,6 +43,13 @@ export function createApp({ checkDatabase, events, auth, workspace, frontendDire
   app.use((_req, _res, next) => next(Object.assign(new Error('Route not found'), { status: 404 })));
   app.use((error, _req, res, next) => {
     if (res.headersSent) return next(error);
+    if (error.publicCode === 'EMAIL_NOT_CONFIGURED') {
+      return res.status(503).json({
+        success: false, code: 'EMAIL_NOT_CONFIGURED',
+        message: 'Verification is unavailable. Enable demo verification or configure email delivery on the server.',
+        errors: [],
+      });
+    }
     const [status, code, message] = ({
       400: [400, 'INVALID_REQUEST', 'Invalid request input'],
       401: [401, 'UNAUTHENTICATED', 'Invalid credentials or session'],
