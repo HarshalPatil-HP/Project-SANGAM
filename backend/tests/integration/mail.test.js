@@ -28,3 +28,18 @@ test('Brevo errors propagate and incomplete sender configuration fails', async (
   }, new URL('https://example.test'), async () => new Response(null, { status: 401 }));
   await assert.rejects(delivery('verify')({ email: 'recipient@example.test', token: 'test-token' }), /Email delivery failed/);
 });
+
+test('Brevo rejection categories preserve safe diagnostics without exposing provider content', async () => {
+  for (const [status, message, code] of [
+    [401, 'Key not found', 'EMAIL_AUTH_FAILED'],
+    [401, 'Unrecognised IP address', 'EMAIL_IP_BLOCKED'],
+    [400, 'sender is not valid', 'EMAIL_SENDER_REJECTED'],
+    [403, 'Account is not activated', 'EMAIL_ACCOUNT_RESTRICTED'],
+  ]) {
+    const delivery = createMailDelivery({
+      BREVO_API_KEY: 'test-only-key', BREVO_FROM_EMAIL: 'sender@example.test',
+    }, new URL('https://example.test'), async () => Response.json({ message }, { status }));
+    await assert.rejects(delivery('verify')({ email: 'recipient@example.test', token: 'test-token' }),
+      (error) => error.publicCode === code && error.message === 'Email delivery failed');
+  }
+});

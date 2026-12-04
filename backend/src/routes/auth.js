@@ -75,10 +75,10 @@ export function createAuthRouter(db, { origin, secure, ensureIndexes, deliverVer
     if (demoVerification) return res.status(202).json({ success: true, data: { token, email } });
     try {
       await deliverVerification({ email, token });
-    } catch {
+    } catch (error) {
       await accounts.updateOne({ email, 'verification.hash': verificationHash },
         { $set: { 'verification.expiresAt': now } });
-      fail(503, 'EMAIL_DELIVERY_FAILED');
+      fail(503, error.publicCode || 'EMAIL_DELIVERY_FAILED');
     }
     res.status(202).json({ success: true });
   }));
@@ -106,7 +106,7 @@ export function createAuthRouter(db, { origin, secure, ensureIndexes, deliverVer
     if (account && demoVerification) return res.status(202).json({ success: true, data: { token } });
     if (account) {
       try { await deliverVerification({ email: account.email, token }); }
-      catch { fail(503, 'EMAIL_DELIVERY_FAILED'); }
+      catch (error) { fail(503, error.publicCode || 'EMAIL_DELIVERY_FAILED'); }
     }
     res.status(202).json({ success: true });
   }));

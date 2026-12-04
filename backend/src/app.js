@@ -43,6 +43,17 @@ export function createApp({ checkDatabase, events, auth, workspace, frontendDire
   app.use((_req, _res, next) => next(Object.assign(new Error('Route not found'), { status: 404 })));
   app.use((error, _req, res, next) => {
     if (res.headersSent) return next(error);
+    const deliveryMessages = {
+      EMAIL_AUTH_FAILED: 'Brevo rejected the API key. Replace BREVO_API_KEY with a valid API key and redeploy.',
+      EMAIL_IP_BLOCKED: 'Brevo blocked this server IP. Review the authorized IP settings in Brevo.',
+      EMAIL_SENDER_REJECTED: 'Brevo rejected the sender. BREVO_FROM_EMAIL must match an approved sender in the same Brevo account.',
+      EMAIL_ACCOUNT_RESTRICTED: 'Brevo restricted this account. Check transactional email activation and API permissions in Brevo.',
+      EMAIL_QUOTA_EXCEEDED: 'The email provider limit was reached. Try again later or check the Brevo quota.',
+      EMAIL_PROVIDER_REJECTED: 'Brevo rejected the email request. Review the email account configuration.',
+    };
+    if (Object.hasOwn(deliveryMessages, error.publicCode)) {
+      return res.status(503).json({ success: false, code: error.publicCode, message: deliveryMessages[error.publicCode], errors: [] });
+    }
     if (error.publicCode === 'EMAIL_NOT_CONFIGURED') {
       return res.status(503).json({
         success: false, code: 'EMAIL_NOT_CONFIGURED',

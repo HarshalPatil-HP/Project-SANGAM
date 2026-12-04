@@ -36,11 +36,19 @@ export function createMailDelivery(env, origin, sendRequest = fetch) {
           textContent: 'Open this single-use link within 30 minutes:\n\n' + link.href,
         }),
       });
-      await response.body?.cancel();
       if (!response.ok) {
-        console.error(JSON.stringify({ event: 'email_delivery_failed', provider: 'brevo', status: response.status }));
-        throw new Error('Email delivery failed');
+        const detail = await response.json().catch(() => ({}));
+        const description = typeof detail.message === 'string' ? detail.message : '';
+        let publicCode = 'EMAIL_PROVIDER_REJECTED';
+        if (/\bip\b|ip address/i.test(description)) publicCode = 'EMAIL_IP_BLOCKED';
+        else if (response.status === 401) publicCode = 'EMAIL_AUTH_FAILED';
+        else if (/sender|from.*email/i.test(description)) publicCode = 'EMAIL_SENDER_REJECTED';
+        else if (response.status === 403 || /activat|suspend|account.*validat/i.test(description)) publicCode = 'EMAIL_ACCOUNT_RESTRICTED';
+        else if (response.status === 429 || /quota|credit/i.test(description)) publicCode = 'EMAIL_QUOTA_EXCEEDED';
+        console.error(JSON.stringify({ event: 'email_delivery_failed', provider: 'brevo', status: response.status, category: publicCode }));
+        throw Object.assign(new Error('Email delivery failed'), { publicCode });
       }
+      await response.body?.cancel();
       return;
     }
     if (transport) {
