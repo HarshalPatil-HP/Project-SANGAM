@@ -6,6 +6,8 @@
 
 ## Account backend
 
+The original styled routes now use the backend through `/api/v1/ui/state` and the domain APIs. For the college demo, set `DEMO_EMAIL_VERIFICATION=true` on Render. Users sign up in the original auth screen and click its demo inbox verification button. The challenge is verified server-side and the account persists in MongoDB. Keep this explicit demo setting disabled for real email-based verification.
+
 SMTP delivery accepts `SMTP_HOST`, `SMTP_PORT` (587 or 465), `SMTP_USER`, `SMTP_PASSWORD`, and `SMTP_FROM` in the ignored `.env`. For Gmail use an app password. Configure `WEB_ORIGIN` to the URL users open so verification and recovery links reach the correct site. The normal navigation now opens the live backend screens.
 
 Run `npm run maintenance` periodically to deliver in-app reminders for saved events closing within 24 hours. Account erasure is disabled until you configure `ACCOUNT_RETENTION_DAYS` (1–3650). When enabled, the job permanently removes due accounts and cleans associated personal records. It retains historical audit IDs. Use the selected retention policy for backups separately.

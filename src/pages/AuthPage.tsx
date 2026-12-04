@@ -19,8 +19,8 @@ export const AuthPage: React.FC = () => {
   const [view, setView] = useState<AuthView>('signin');
 
   // Sign In state
-  const [loginEmail, setLoginEmail] = useState('asha@cauvery.edu.in');
-  const [loginPass, setLoginPass] = useState('hackadda-asha-2026');
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPass, setLoginPass] = useState('');
   const [loginError, setLoginError] = useState<string | null>(null);
 
   // Create Account state
@@ -214,33 +214,6 @@ export const AuthPage: React.FC = () => {
               </button>
             </form>
 
-            {/* Quick demo accounts */}
-            <div className="bg-light-surface-container-low border border-light-outline-variant p-4 flex flex-col gap-3">
-              <span className="font-mono text-mono-sm text-light-on-surface-variant uppercase">
-                DEMO CREDENTIALS
-              </span>
-              <div className="flex flex-wrap gap-2">
-                {[
-                  ['Asha (Member)', 'asha@cauvery.edu.in', 'hackadda-asha-2026'],
-                  ['Kabir (Leader)', 'kabir@sahyadri.edu.in', 'hackadda-kabir-2026'],
-                  ['Farah (Host)', 'farah.faculty@ditpune.edu.in', 'hackadda-farah-2026'],
-                  ['Dev (Operator)', 'dev.ops@hackadda.in', 'hackadda-dev-2026'],
-                ].map(([label, em, pw]) => (
-                  <button
-                    key={em}
-                    type="button"
-                    onClick={() => {
-                      setLoginEmail(em);
-                      setLoginPass(pw);
-                    }}
-                    className="px-3 py-1.5 border border-light-outline-variant bg-light-surface-container-lowest font-mono text-mono-sm hover:border-light-on-surface"
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
             <div className="pt-4 border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-3">
               <button
                 type="button"
@@ -342,13 +315,13 @@ export const AuthPage: React.FC = () => {
           <>
             <div className="flex flex-col gap-1.5">
               <p className="font-mono text-mono-sm text-light-primary uppercase">
-                SIMULATED INBOX · EMAIL VERIFICATION
+                DEMO INBOX · ACCOUNT VERIFICATION
               </p>
               <h1 className="font-headline text-headline-lg">Check your inbox</h1>
               <p className="font-body text-body-sm text-light-on-surface-variant leading-relaxed">
                 {pendingEmail
-                  ? `Verification email queued for ${pendingEmail}.`
-                  : 'Create an account first to receive a simulated single-use verification link.'}
+                  ? `Verification ready for ${pendingEmail}.`
+                  : 'Create an account first to receive a single-use verification link.'}
               </p>
             </div>
 

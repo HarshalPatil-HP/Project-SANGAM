@@ -13,7 +13,7 @@ function fail(status) {
   throw Object.assign(new Error('Authentication request failed'), { status });
 }
 
-export function createAuthRouter(db, { origin, secure, ensureIndexes, deliverVerification, deliverReset }) {
+export function createAuthRouter(db, { origin, secure, ensureIndexes, deliverVerification, deliverReset, demoVerification = false }) {
   const router = Router();
   const accounts = db.collection('accounts');
   const sessions = db.collection('sessions');
@@ -56,7 +56,7 @@ export function createAuthRouter(db, { origin, secure, ensureIndexes, deliverVer
     const { email, password } = credentials(req.body);
     const name = req.body.name?.trim?.();
     if (typeof name !== 'string' || !name || name.length > 80 || password.length < 12) fail(400);
-    if (!deliverVerification) fail(503);
+    if (!deliverVerification && !demoVerification) fail(503);
     await throttle(req, res, 'register', 5);
     const token = randomBytes(32).toString('hex');
     const verificationHash = digest(token);
@@ -72,6 +72,7 @@ export function createAuthRouter(db, { origin, secure, ensureIndexes, deliverVer
       if (error.code !== 11000) throw error;
       return res.status(202).json({ success: true });
     }
+    if (demoVerification) return res.status(202).json({ success: true, data: { token, email } });
     try {
       await deliverVerification({ email, token });
     } catch {
@@ -92,6 +93,19 @@ export function createAuthRouter(db, { origin, secure, ensureIndexes, deliverVer
     }, { $set: { emailVerified: true }, $unset: { verification: '' } });
     if (!result.modifiedCount) fail(400);
     res.status(204).end();
+  }));
+  router.post('/resend-verification', run(async (req, res) => {
+    const email = req.body?.email;
+    if (typeof email !== 'string' || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) fail(400);
+    if (!demoVerification && !deliverVerification) fail(503);
+    await throttle(req, res, 'resend', 5);
+    const token = randomBytes(32).toString('hex');
+    const account = await accounts.findOneAndUpdate({ email: email.trim().toLowerCase(), emailVerified: false },
+      { $set: { verification: { hash: digest(token), expiresAt: new Date(Date.now() + 30 * 60_000) } } },
+      { projection: { email: 1 } });
+    if (account && demoVerification) return res.status(202).json({ success: true, data: { token } });
+    if (account) await deliverVerification({ email: account.email, token });
+    res.status(202).json({ success: true });
   }));
 
   router.post('/password-reset', run(async (req, res) => {
@@ -159,8 +173,8 @@ export function createAuthRouter(db, { origin, secure, ensureIndexes, deliverVer
     res.json({ success: true, data: { id: String(account._id), name: account.name } });
   }));
 
-  const profileFields = { name: 80, college: 120, introduction: 1000, availability: 160 };
-  const projection = { name: 1, college: 1, introduction: 1, availability: 1, skills: 1 };
+  const profileFields = { name: 80, college: 120, introduction: 1000, availability: 160, portfolioUrl: 2048, experience: 50 };
+  const projection = { name: 1, college: 1, introduction: 1, availability: 1, skills: 1, interests: 1, portfolioUrl: 1, experience: 1 };
   function sendProfile(res, account) {
     if (!account) fail(401);
     const { _id, name, college = '', introduction = '', availability = '', skills = [] } = account;
@@ -176,14 +190,16 @@ export function createAuthRouter(db, { origin, secure, ensureIndexes, deliverVer
     if (!req.body || Array.isArray(req.body) || typeof req.body !== 'object') fail(400);
     const updates = {};
     for (const [field, value] of Object.entries(req.body)) {
-      if (field === 'skills') {
+      if (field === 'skills' || field === 'interests') {
         if (!Array.isArray(value) || value.length > 20
           || value.some((skill) => typeof skill !== 'string' || !skill.trim() || skill.length > 50)) fail(400);
-        updates.skills = [...new Set(value.map((skill) => skill.trim()))];
+        updates[field] = [...new Set(value.map((skill) => skill.trim()))];
       } else {
         if (!Object.hasOwn(profileFields, field) || typeof value !== 'string'
           || value.length > profileFields[field] || (field === 'name' && !value.trim())) fail(400);
         updates[field] = value.trim();
+        if (field === 'portfolioUrl' && value && !/^https:\/\//.test(value)) fail(400);
+        if (field === 'experience' && !['Beginner-friendly', 'Intermediate', 'Advanced'].includes(value)) fail(400);
       }
     }
     if (!Object.keys(updates).length) fail(400);

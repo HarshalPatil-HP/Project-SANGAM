@@ -86,3 +86,12 @@ DELETE `/api/v1/teams/:teamId/members/:accountId` requires the team's leader and
 PATCH `/api/v1/ops/accounts/:accountId/suspension` accepts a suspended boolean and reason. Operators can suspend or restore another account. Both actions revoke existing sessions.
 
 Application history, leader application queues, comments, public opportunities, report queues and notifications accept positive page and limit query parameters. Limit is capped at 100. Responses preserve their existing array format.
+# Original UI integration
+
+GET `/api/v1/ui/state` returns the original UI's normalized state. Public users receive published events, public team rosters and community posts. A valid session adds the current account, its saves, applications, notifications, registrations, organization application and authorized host or operator records. It excludes password hashes, session secrets and other members' email addresses.
+
+POST `/api/v1/auth/resend-verification` accepts email and issues a new challenge subject to rate limiting.
+
+`DEMO_EMAIL_VERIFICATION=true` explicitly enables college-demo verification. Signup and resend responses include a single-use challenge which the original inbox button submits to the normal verification endpoint. This mode verifies the database account and the original signup flow signs in after verification. Disable this setting when using real SMTP.
+
+POST `/api/v1/host/events/ui` accepts the original editor fields with ISO regCloseIso, eventStartIso and eventEndIso, and publishNow for draft or publication. PATCH `/api/v1/host/events/:eventId/registrations/:registrationId` allows the authorized host to confirm or decline an entry with a reason.

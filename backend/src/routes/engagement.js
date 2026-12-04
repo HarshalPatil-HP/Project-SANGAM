@@ -43,7 +43,7 @@ export function addEngagementRoutes(router, { db, handle, id, required, fault, h
     if (!account?.skills?.length) return [];
     const now = new Date();
     return db.collection('openings').aggregate([
-      { $match: { skill: { $in: account.skills }, remaining: { $gt: 0 }, closesAt: { $gt: now } } },
+      { $match: { skill: { $in: account.skills }, paused: { $ne: true }, remaining: { $gt: 0 }, closesAt: { $gt: now } } },
       { $lookup: { from: 'teams', localField: 'teamId', foreignField: '_id', as: 'team' } },
       { $unwind: '$team' }, { $match: { 'team.archived': false } },
       { $lookup: { from: 'events', localField: 'team.eventId', foreignField: 'id', as: 'event' } },

@@ -260,16 +260,6 @@ export const LeaderWorkspacePage: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          {activeTeam && remainingSeats > 0 && displayedPendingRequests.length > 0 && (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={handleSimulateOtherLeader}
-              className="px-4 min-h-[44px] font-mono text-mono-sm border border-warning bg-warning-container text-on-warning-container font-semibold hover:opacity-90"
-            >
-              Simulate other leader (fill last seat)
-            </button>
-          )}
           <button
             type="button"
             onClick={() => setShowCreateForm((v) => !v)}

@@ -1,69 +1,96 @@
-import React, { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ConfirmDialog } from '../components/ConfirmDialog';
-import { useAppStore } from '../context/AppContext';
+import React, { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { ConfirmDialog } from "../components/ConfirmDialog";
+import { useAppStore } from "../context/AppContext";
 import {
   decideNativeEntry,
   hostUpdateEventLifecycle,
   saveOrPublishHostEvent,
   submitHostApprovalRequest,
-} from '../store/hackaddaStore';
-import type { EventMode } from '../types/hackadda';
+} from "../store/hackaddaStore";
+import type { EventMode } from "../types/hackadda";
 
-type HostTab = 'entries' | 'event' | 'announcements' | 'approval';
+function localDate(iso: string) {
+  const date = new Date(iso);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 16);
+}
+type HostTab = "entries" | "event" | "announcements" | "approval";
 
 export const HostDashboardPage: React.FC = () => {
   const { store, currentUser } = useAppStore();
-  const [activeTab, setActiveTab] = useState<HostTab>('entries');
+  const [activeTab, setActiveTab] = useState<HostTab>("entries");
 
   // Request approval state
   const myOrg = currentUser
     ? store.hostOrgs.find((o) => o.repMemberId === currentUser.id)
     : undefined;
-  const [reqOrgName, setReqOrgName] = useState(myOrg?.name || '');
-  const [reqEvidence, setReqEvidence] = useState(myOrg?.authorityEvidence || '');
+  const [reqOrgName, setReqOrgName] = useState(myOrg?.name || "");
+  const [reqEvidence, setReqEvidence] = useState(
+    myOrg?.authorityEvidence || "",
+  );
   const [reqBusy, setReqBusy] = useState(false);
-  const [reqMsg, setReqMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
+  const [reqMsg, setReqMsg] = useState<{
+    kind: "ok" | "err";
+    text: string;
+  } | null>(null);
 
   // Scoped events owned by this approved org
   const orgEvents = useMemo(
     () => (myOrg ? store.events.filter((e) => e.hostOrgId === myOrg.id) : []),
-    [store.events, myOrg]
+    [store.events, myOrg],
   );
 
   // Entries tab state
-  const [entriesEventId, setEntriesEventId] = useState<string>(orgEvents[0]?.id ?? '');
+  const [entriesEventId, setEntriesEventId] = useState<string>(
+    orgEvents[0]?.id ?? "",
+  );
   const [entryReasons, setEntryReasons] = useState<Record<string, string>>({});
   const [entryBusyId, setEntryBusyId] = useState<string | null>(null);
-  const [entryNotice, setEntryNotice] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
+  const [entryNotice, setEntryNotice] = useState<{
+    kind: "ok" | "err";
+    text: string;
+  } | null>(null);
 
   // Event Editor tab state
-  const [editingEventId, setEditingEventId] = useState<string>('');
-  const [evTitle, setEvTitle] = useState('');
-  const [evMode, setEvMode] = useState<EventMode>('Hybrid');
-  const [evCity, setEvCity] = useState('Pune');
-  const [evRegMode, setEvRegMode] = useState<'external' | 'native'>('native');
-  const [evSourceUrl, setEvSourceUrl] = useState('https://ditpune.edu.in/hackathon');
-  const [evRegUrl, setEvRegUrl] = useState('https://ditpune.edu.in/hackathon/register');
-  const [evCloseDisplay, setEvCloseDisplay] = useState('24 Dec, 23:59 IST');
-  const [evDatesDisplay, setEvDatesDisplay] = useState('08–09 Jan 2027');
+  const [editingEventId, setEditingEventId] = useState<string>("");
+  const [evTitle, setEvTitle] = useState("");
+  const [evMode, setEvMode] = useState<EventMode>("Hybrid");
+  const [evCity, setEvCity] = useState("Pune");
+  const [evRegMode, setEvRegMode] = useState<"external" | "native">("native");
+  const [evSourceUrl, setEvSourceUrl] = useState(
+    "https://ditpune.edu.in/hackathon",
+  );
+  const [evRegUrl, setEvRegUrl] = useState(
+    "https://ditpune.edu.in/hackathon/register",
+  );
+  const [evCloseDisplay, setEvCloseDisplay] = useState("");
+  const [evEndIso, setEvEndIso] = useState("");
+  const [evDatesDisplay, setEvDatesDisplay] = useState("");
   const [evMinSize, setEvMinSize] = useState(2);
   const [evMaxSize, setEvMaxSize] = useState(4);
-  const [evDesc, setEvDesc] = useState('');
+  const [evDesc, setEvDesc] = useState("");
   const [previewOpen, setPreviewOpen] = useState(false);
   const [editorBusy, setEditorBusy] = useState(false);
-  const [editorFeedback, setEditorFeedback] = useState<{ kind: 'ok' | 'err'; text: string } | null>(
-    null
-  );
+  const [editorFeedback, setEditorFeedback] = useState<{
+    kind: "ok" | "err";
+    text: string;
+  } | null>(null);
 
   // Announcements & Lifecycle state
-  const [annEventId, setAnnEventId] = useState<string>(orgEvents[0]?.id ?? '');
-  const [annTitle, setAnnTitle] = useState('');
-  const [annBody, setAnnBody] = useState('');
-  const [revisedDates, setRevisedDates] = useState('');
+  const [annEventId, setAnnEventId] = useState<string>(orgEvents[0]?.id ?? "");
+  const [annTitle, setAnnTitle] = useState("");
+  const [annBody, setAnnBody] = useState("");
+  const [revisedDates, setRevisedDates] = useState("");
   const [annBusy, setAnnBusy] = useState(false);
-  const [annFeedback, setAnnFeedback] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
-  const [confirmLifecycle, setConfirmLifecycle] = useState<'postpone' | 'cancel' | null>(null);
+  const [annFeedback, setAnnFeedback] = useState<{
+    kind: "ok" | "err";
+    text: string;
+  } | null>(null);
+  const [confirmLifecycle, setConfirmLifecycle] = useState<
+    "postpone" | "cancel" | null
+  >(null);
 
   if (!currentUser) {
     return (
@@ -76,10 +103,11 @@ export const HostDashboardPage: React.FC = () => {
             Sign in to check host approval
           </h1>
           <p className="font-body text-body-md text-light-on-surface-variant leading-relaxed">
-            Organizer tools are available to verified representatives after Operations confirms college or club authority.
+            Organizer tools are available to verified representatives after
+            Operations confirms college or club authority.
           </p>
           <Link
-            to={`/auth?returnTo=${encodeURIComponent('/host')}`}
+            to={`/auth?returnTo=${encodeURIComponent("/host")}`}
             className="self-start px-5 min-h-[44px] inline-flex items-center bg-light-primary text-light-on-primary font-label text-label-md"
           >
             Sign in to Host Portal
@@ -96,17 +124,20 @@ export const HostDashboardPage: React.FC = () => {
     const res = await submitHostApprovalRequest(reqOrgName, reqEvidence);
     setReqBusy(false);
     if (!res.ok) {
-      setReqMsg({ kind: 'err', text: res.error || 'Could not submit request.' });
+      setReqMsg({
+        kind: "err",
+        text: res.error || "Could not submit request.",
+      });
       return;
     }
     setReqMsg({
-      kind: 'ok',
-      text: 'Approval request recorded and queued for Operations verification.',
+      kind: "ok",
+      text: "Approval request recorded and queued for Operations verification.",
     });
   }
 
   // CRITICAL: Unapproved users see their approval status ONLY.
-  if (!myOrg || myOrg.status !== 'approved') {
+  if (!myOrg || myOrg.status !== "approved") {
     return (
       <div className="max-w-2xl mx-auto px-5 sm:px-8 py-10 lg:py-12 flex flex-col gap-8">
         <div className="border-b border-light-on-surface pb-6 flex flex-col gap-1.5">
@@ -117,19 +148,22 @@ export const HostDashboardPage: React.FC = () => {
             Host Approval Required
           </h1>
           <p className="font-body text-body-md text-light-on-surface-variant leading-relaxed">
-            Event publishing, announcements, and entry management remain locked until Operations approves your organization grant.
+            Event publishing, announcements, and entry management remain locked
+            until Operations approves your organization grant.
           </p>
         </div>
 
         {myOrg && (
           <section className="bg-light-surface-container-lowest border border-light-on-surface p-6 flex flex-col gap-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-headline text-headline-sm text-light-on-surface">{myOrg.name}</h2>
+              <h2 className="font-headline text-headline-sm text-light-on-surface">
+                {myOrg.name}
+              </h2>
               <span
                 className={`px-3 py-1 font-mono text-mono-sm uppercase ${
-                  myOrg.status === 'pending'
-                    ? 'bg-warning-container text-on-warning-container'
-                    : 'bg-light-error-container text-light-on-error-container'
+                  myOrg.status === "pending"
+                    ? "bg-warning-container text-on-warning-container"
+                    : "bg-light-error-container text-light-on-error-container"
                 }`}
               >
                 {myOrg.status}
@@ -139,7 +173,8 @@ export const HostDashboardPage: React.FC = () => {
               {myOrg.statusReason}
             </p>
             <p className="font-mono text-mono-sm text-light-outline">
-              Evidence: {myOrg.authorityEvidence} · Updated {myOrg.updatedAtDisplay}
+              Evidence: {myOrg.authorityEvidence} · Updated{" "}
+              {myOrg.updatedAtDisplay}
             </p>
           </section>
         )}
@@ -149,22 +184,26 @@ export const HostDashboardPage: React.FC = () => {
           className="bg-light-surface-container-lowest border border-light-outline-variant p-6 sm:p-8 flex flex-col gap-5"
         >
           <h2 className="font-headline text-headline-sm text-light-on-surface">
-            {myOrg ? 'Update & resubmit authority evidence' : 'Request organizer approval'}
+            {myOrg
+              ? "Update & resubmit authority evidence"
+              : "Request organizer approval"}
           </h2>
           {reqMsg && (
             <div
-              role={reqMsg.kind === 'err' ? 'alert' : 'status'}
+              role={reqMsg.kind === "err" ? "alert" : "status"}
               className={`p-4 border font-body text-body-sm ${
-                reqMsg.kind === 'err'
-                  ? 'border-light-error bg-light-error-container text-light-on-error-container'
-                  : 'border-light-primary bg-light-secondary-container text-light-on-secondary-container'
+                reqMsg.kind === "err"
+                  ? "border-light-error bg-light-error-container text-light-on-error-container"
+                  : "border-light-primary bg-light-secondary-container text-light-on-secondary-container"
               }`}
             >
               {reqMsg.text}
             </div>
           )}
           <label className="flex flex-col gap-2">
-            <span className="font-label text-label-md">College / Club / Organization Name</span>
+            <span className="font-label text-label-md">
+              College / Club / Organization Name
+            </span>
             <input
               type="text"
               required
@@ -175,7 +214,9 @@ export const HostDashboardPage: React.FC = () => {
             />
           </label>
           <label className="flex flex-col gap-2">
-            <span className="font-label text-label-md">Authority evidence URL (HTTPS)</span>
+            <span className="font-label text-label-md">
+              Authority evidence URL (HTTPS)
+            </span>
             <input
               type="url"
               required
@@ -190,7 +231,7 @@ export const HostDashboardPage: React.FC = () => {
             disabled={reqBusy}
             className="self-start px-6 min-h-[44px] bg-light-primary text-light-on-primary font-label text-label-md"
           >
-            {reqBusy ? 'Submitting...' : 'Submit approval request'}
+            {reqBusy ? "Submitting..." : "Submit approval request"}
           </button>
         </form>
       </div>
@@ -200,7 +241,9 @@ export const HostDashboardPage: React.FC = () => {
   const activeEntriesEvent =
     orgEvents.find((e) => e.id === entriesEventId) ?? orgEvents[0];
   const scopedEntries = activeEntriesEvent
-    ? store.nativeRegistrations.filter((r) => r.eventId === activeEntriesEvent.id)
+    ? store.nativeRegistrations.filter(
+        (r) => r.eventId === activeEntriesEvent.id,
+      )
     : [];
 
   const activeAnnEvent =
@@ -216,8 +259,9 @@ export const HostDashboardPage: React.FC = () => {
     setEvRegMode(ev.registrationMode);
     setEvSourceUrl(ev.sourceUrl);
     setEvRegUrl(ev.registrationUrl);
-    setEvCloseDisplay(ev.regCloseDisplay);
-    setEvDatesDisplay(ev.eventDatesDisplay);
+    setEvCloseDisplay(localDate(ev.regCloseIso));
+    setEvDatesDisplay(localDate(ev.eventStartIso));
+    setEvEndIso(localDate(ev.eventEndIso));
     setEvMinSize(ev.minTeamSize);
     setEvMaxSize(ev.maxTeamSize);
     setEvDesc(ev.description);
@@ -225,23 +269,35 @@ export const HostDashboardPage: React.FC = () => {
   }
 
   function resetEditorForNew() {
-    setEditingEventId('');
-    setEvTitle('');
-    setEvMode('Hybrid');
-    setEvCity('Pune');
-    setEvRegMode('native');
-    setEvSourceUrl('https://ditpune.edu.in/events');
-    setEvRegUrl('https://ditpune.edu.in/events/register');
-    setEvCloseDisplay('24 Dec, 23:59 IST');
-    setEvDatesDisplay('08–09 Jan 2027');
+    setEditingEventId("");
+    setEvTitle("");
+    setEvMode("Hybrid");
+    setEvCity("Pune");
+    setEvRegMode("native");
+    setEvSourceUrl("https://ditpune.edu.in/events");
+    setEvRegUrl("https://ditpune.edu.in/events/register");
+    setEvCloseDisplay("");
+    setEvDatesDisplay("");
+    setEvEndIso("");
     setEvMinSize(2);
     setEvMaxSize(4);
-    setEvDesc('');
+    setEvDesc("");
     setEditorFeedback(null);
   }
 
   async function handleSaveEvent(publishNow: boolean) {
     setEditorFeedback(null);
+    if (
+      [evCloseDisplay, evDatesDisplay, evEndIso].some(
+        (value) => !value || !Number.isFinite(Date.parse(value)),
+      )
+    ) {
+      setEditorFeedback({
+        kind: "err",
+        text: "Choose registration close, event start and event end dates.",
+      });
+      return;
+    }
     setEditorBusy(true);
     const res = await saveOrPublishHostEvent({
       id: editingEventId || undefined,
@@ -252,6 +308,9 @@ export const HostDashboardPage: React.FC = () => {
       registrationUrl: evRegUrl,
       sourceUrl: evSourceUrl,
       regCloseDisplay: evCloseDisplay,
+      regCloseIso: new Date(evCloseDisplay).toISOString(),
+      eventStartIso: new Date(evDatesDisplay).toISOString(),
+      eventEndIso: new Date(evEndIso).toISOString(),
       eventDatesDisplay: evDatesDisplay,
       minTeamSize: evMinSize,
       maxTeamSize: evMaxSize,
@@ -260,35 +319,52 @@ export const HostDashboardPage: React.FC = () => {
     });
     setEditorBusy(false);
     if (!res.ok) {
-      setEditorFeedback({ kind: 'err', text: res.error || 'Could not save event.' });
+      setEditorFeedback({
+        kind: "err",
+        text: res.error || "Could not save event.",
+      });
       return;
     }
     if (res.event) {
       setEditingEventId(res.event.id);
     }
     setEditorFeedback({
-      kind: 'ok',
-      text: publishNow ? 'Event published live with Official source label.' : 'Draft saved.',
+      kind: "ok",
+      text: publishNow
+        ? "Event published live with Official source label."
+        : "Draft saved.",
     });
   }
 
-  async function handleEntryDecision(regId: string, decision: 'confirmed' | 'declined') {
+  async function handleEntryDecision(
+    regId: string,
+    decision: "confirmed" | "declined",
+  ) {
     setEntryNotice(null);
     setEntryBusyId(regId);
-    const res = await decideNativeEntry(regId, decision, entryReasons[regId] || '');
+    const res = await decideNativeEntry(
+      regId,
+      decision,
+      entryReasons[regId] || "",
+    );
     setEntryBusyId(null);
     if (!res.ok) {
-      setEntryNotice({ kind: 'err', text: res.error || 'Could not update entry.' });
+      setEntryNotice({
+        kind: "err",
+        text: res.error || "Could not update entry.",
+      });
       return;
     }
-    setEntryReasons((prev) => ({ ...prev, [regId]: '' }));
+    setEntryReasons((prev) => ({ ...prev, [regId]: "" }));
     setEntryNotice({
-      kind: 'ok',
+      kind: "ok",
       text: `Entry marked ${decision.toUpperCase()}.`,
     });
   }
 
-  async function handleLifecycleSubmit(action: 'announce' | 'postpone' | 'cancel') {
+  async function handleLifecycleSubmit(
+    action: "announce" | "postpone" | "cancel",
+  ) {
     if (!activeAnnEvent) return;
     setAnnFeedback(null);
     setAnnBusy(true);
@@ -297,25 +373,25 @@ export const HostDashboardPage: React.FC = () => {
       action,
       title: annTitle,
       body: annBody,
-      revisedDates: action === 'postpone' ? revisedDates : undefined,
+      revisedDates: action === "postpone" ? revisedDates : undefined,
     });
     setAnnBusy(false);
     setConfirmLifecycle(null);
     if (!res.ok) {
-      setAnnFeedback({ kind: 'err', text: res.error || 'Update failed.' });
+      setAnnFeedback({ kind: "err", text: res.error || "Update failed." });
       return;
     }
-    setAnnTitle('');
-    setAnnBody('');
-    setRevisedDates('');
+    setAnnTitle("");
+    setAnnBody("");
+    setRevisedDates("");
     setAnnFeedback({
-      kind: 'ok',
+      kind: "ok",
       text:
-        action === 'announce'
-          ? 'Announcement published on event page.'
-          : action === 'postpone'
-            ? 'Event marked postponed and announcements updated.'
-            : 'Event cancelled, new entries closed, and teams notified.',
+        action === "announce"
+          ? "Announcement published on event page."
+          : action === "postpone"
+            ? "Event marked postponed and announcements updated."
+            : "Event cancelled, new entries closed, and teams notified.",
     });
   }
 
@@ -334,10 +410,10 @@ export const HostDashboardPage: React.FC = () => {
         <div className="flex flex-wrap gap-2" role="tablist">
           {(
             [
-              ['entries', 'Entries'],
-              ['event', 'Event'],
-              ['announcements', 'Announcements'],
-              ['approval', 'Approval'],
+              ["entries", "Entries"],
+              ["event", "Event"],
+              ["announcements", "Announcements"],
+              ["approval", "Approval"],
             ] as [HostTab, string][]
           ).map(([tabKey, label]) => (
             <button
@@ -348,8 +424,8 @@ export const HostDashboardPage: React.FC = () => {
               onClick={() => setActiveTab(tabKey)}
               className={`px-5 min-h-[44px] font-label text-label-md border ${
                 activeTab === tabKey
-                  ? 'bg-light-primary text-light-on-primary border-light-primary'
-                  : 'bg-light-surface-container-lowest border-light-outline-variant hover:border-light-on-surface'
+                  ? "bg-light-primary text-light-on-primary border-light-primary"
+                  : "bg-light-surface-container-lowest border-light-outline-variant hover:border-light-on-surface"
               }`}
             >
               {label}
@@ -359,7 +435,7 @@ export const HostDashboardPage: React.FC = () => {
       </div>
 
       {/* TAB 1: ENTRIES */}
-      {activeTab === 'entries' && (
+      {activeTab === "entries" && (
         <section className="flex flex-col gap-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-col gap-1">
@@ -373,7 +449,7 @@ export const HostDashboardPage: React.FC = () => {
             {orgEvents.length > 0 && (
               <select
                 aria-label="Select hosted event"
-                value={activeEntriesEvent?.id ?? ''}
+                value={activeEntriesEvent?.id ?? ""}
                 onChange={(e) => setEntriesEventId(e.target.value)}
                 className="px-3 min-h-[44px] border border-light-outline-variant bg-light-surface-container-lowest rounded-none font-body text-body-md"
               >
@@ -388,11 +464,11 @@ export const HostDashboardPage: React.FC = () => {
 
           {entryNotice && (
             <div
-              role={entryNotice.kind === 'err' ? 'alert' : 'status'}
+              role={entryNotice.kind === "err" ? "alert" : "status"}
               className={`p-4 border font-body text-body-sm ${
-                entryNotice.kind === 'err'
-                  ? 'border-light-error bg-light-error-container text-light-on-error-container'
-                  : 'border-light-primary bg-light-secondary-container text-light-on-secondary-container'
+                entryNotice.kind === "err"
+                  ? "border-light-error bg-light-error-container text-light-on-error-container"
+                  : "border-light-primary bg-light-secondary-container text-light-on-secondary-container"
               }`}
             >
               {entryNotice.text}
@@ -401,15 +477,19 @@ export const HostDashboardPage: React.FC = () => {
 
           {!activeEntriesEvent ? (
             <div className="bg-light-surface-container-lowest border border-light-outline-variant p-8 font-body text-body-md text-light-on-surface-variant">
-              No hosted events yet. Open the Event tab to draft or publish your first event.
+              No hosted events yet. Open the Event tab to draft or publish your
+              first event.
             </div>
-          ) : activeEntriesEvent.registrationMode === 'external' ? (
+          ) : activeEntriesEvent.registrationMode === "external" ? (
             <div className="bg-light-surface-container-lowest border border-light-outline-variant p-8 font-body text-body-md text-light-on-surface-variant">
-              &ldquo;{activeEntriesEvent.title}&rdquo; uses external registration ({activeEntriesEvent.registrationUrl}). Direct entries are disabled in external handoff mode.
+              &ldquo;{activeEntriesEvent.title}&rdquo; uses external
+              registration ({activeEntriesEvent.registrationUrl}). Direct
+              entries are disabled in external handoff mode.
             </div>
           ) : scopedEntries.length === 0 ? (
             <div className="bg-light-surface-container-lowest border border-light-outline-variant p-8 font-body text-body-md text-light-on-surface-variant">
-              No direct entries submitted yet for &ldquo;{activeEntriesEvent.title}&rdquo;.
+              No direct entries submitted yet for &ldquo;
+              {activeEntriesEvent.title}&rdquo;.
             </div>
           ) : (
             <div className="flex flex-col gap-4">
@@ -426,11 +506,11 @@ export const HostDashboardPage: React.FC = () => {
                         </span>
                         <span
                           className={`px-2.5 py-0.5 uppercase ${
-                            reg.status === 'confirmed'
-                              ? 'bg-success-container text-on-success-container'
-                              : reg.status === 'submitted'
-                                ? 'bg-warning-container text-on-warning-container'
-                                : 'bg-light-error-container text-light-on-error-container'
+                            reg.status === "confirmed"
+                              ? "bg-success-container text-on-success-container"
+                              : reg.status === "submitted"
+                                ? "bg-warning-container text-on-warning-container"
+                                : "bg-light-error-container text-light-on-error-container"
                           }`}
                         >
                           {reg.status}
@@ -440,7 +520,8 @@ export const HostDashboardPage: React.FC = () => {
                         {reg.entrantName}
                       </h3>
                       <p className="font-body text-body-sm text-light-on-surface-variant">
-                        Roster ({reg.memberNames.length}): {reg.memberNames.join(', ')} · Consent recorded
+                        Roster ({reg.memberNames.length}):{" "}
+                        {reg.memberNames.join(", ")} · Consent recorded
                       </p>
                     </div>
                     <span className="font-mono text-mono-sm text-light-outline">
@@ -454,13 +535,16 @@ export const HostDashboardPage: React.FC = () => {
                     </p>
                   )}
 
-                  {reg.status === 'submitted' && (
+                  {reg.status === "submitted" && (
                     <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-light-outline-variant">
                       <input
                         type="text"
-                        value={entryReasons[reg.id] || ''}
+                        value={entryReasons[reg.id] || ""}
                         onChange={(e) =>
-                          setEntryReasons((prev) => ({ ...prev, [reg.id]: e.target.value }))
+                          setEntryReasons((prev) => ({
+                            ...prev,
+                            [reg.id]: e.target.value,
+                          }))
                         }
                         placeholder="Decision note (required)"
                         className="flex-1 min-w-[200px] px-3 min-h-[44px] border border-light-outline-variant rounded-none font-body text-body-md"
@@ -468,7 +552,7 @@ export const HostDashboardPage: React.FC = () => {
                       <button
                         type="button"
                         disabled={entryBusyId === reg.id}
-                        onClick={() => handleEntryDecision(reg.id, 'confirmed')}
+                        onClick={() => handleEntryDecision(reg.id, "confirmed")}
                         className="px-5 min-h-[44px] bg-light-primary text-light-on-primary font-label text-label-md"
                       >
                         Confirm entry
@@ -476,7 +560,7 @@ export const HostDashboardPage: React.FC = () => {
                       <button
                         type="button"
                         disabled={entryBusyId === reg.id}
-                        onClick={() => handleEntryDecision(reg.id, 'declined')}
+                        onClick={() => handleEntryDecision(reg.id, "declined")}
                         className="px-5 min-h-[44px] border border-light-error text-light-error font-label text-label-md"
                       >
                         Decline
@@ -491,7 +575,7 @@ export const HostDashboardPage: React.FC = () => {
       )}
 
       {/* TAB 2: EVENT DRAFT / PREVIEW / PUBLISH */}
-      {activeTab === 'event' && (
+      {activeTab === "event" && (
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-4 flex flex-col gap-4">
             <div className="flex items-center justify-between">
@@ -513,10 +597,14 @@ export const HostDashboardPage: React.FC = () => {
                   className="border border-light-outline-variant bg-light-surface-container-lowest p-5 flex flex-col gap-1.5"
                 >
                   <div className="flex items-center justify-between font-mono text-mono-sm">
-                    <span className="text-light-primary uppercase">{ev.status}</span>
+                    <span className="text-light-primary uppercase">
+                      {ev.status}
+                    </span>
                     <span>{ev.registrationMode.toUpperCase()}</span>
                   </div>
-                  <p className="font-title text-title-md text-light-on-surface">{ev.title}</p>
+                  <p className="font-title text-title-md text-light-on-surface">
+                    {ev.title}
+                  </p>
                   <div className="flex gap-4 pt-1">
                     <button
                       type="button"
@@ -525,7 +613,7 @@ export const HostDashboardPage: React.FC = () => {
                     >
                       Edit
                     </button>
-                    {ev.status !== 'draft' && (
+                    {ev.status !== "draft" && (
                       <Link
                         to={`/events/${ev.id}`}
                         className="font-label text-label-md text-light-on-surface-variant underline"
@@ -542,24 +630,24 @@ export const HostDashboardPage: React.FC = () => {
           <div className="lg:col-span-8 bg-light-surface-container-lowest border border-light-on-surface p-6 lg:p-8 flex flex-col gap-5">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-light-outline-variant pb-4">
               <h2 className="font-headline text-headline-md text-light-on-surface">
-                {editingEventId ? 'Edit Hosted Event' : 'Create Draft Event'}
+                {editingEventId ? "Edit Hosted Event" : "Create Draft Event"}
               </h2>
               <button
                 type="button"
                 onClick={() => setPreviewOpen((p) => !p)}
                 className="px-4 min-h-[44px] border border-light-outline-variant font-label text-label-md hover:border-light-on-surface"
               >
-                {previewOpen ? 'Back to editor' : 'Preview listing'}
+                {previewOpen ? "Back to editor" : "Preview listing"}
               </button>
             </div>
 
             {editorFeedback && (
               <div
-                role={editorFeedback.kind === 'err' ? 'alert' : 'status'}
+                role={editorFeedback.kind === "err" ? "alert" : "status"}
                 className={`p-4 border font-body text-body-sm ${
-                  editorFeedback.kind === 'err'
-                    ? 'border-light-error bg-light-error-container text-light-on-error-container'
-                    : 'border-light-primary bg-light-secondary-container text-light-on-secondary-container'
+                  editorFeedback.kind === "err"
+                    ? "border-light-error bg-light-error-container text-light-on-error-container"
+                    : "border-light-primary bg-light-secondary-container text-light-on-secondary-container"
                 }`}
               >
                 {editorFeedback.text}
@@ -573,18 +661,24 @@ export const HostDashboardPage: React.FC = () => {
                     OFFICIAL
                   </span>
                   <span>
-                    {evMode} · {evCity || 'Online'}
+                    {evMode} · {evCity || "Online"}
                   </span>
-                  <span>· {evRegMode === 'native' ? 'DIRECT ENTRY' : 'EXTERNAL PORTAL'}</span>
+                  <span>
+                    ·{" "}
+                    {evRegMode === "native"
+                      ? "DIRECT ENTRY"
+                      : "EXTERNAL PORTAL"}
+                  </span>
                 </div>
                 <h3 className="font-headline text-headline-md text-light-on-surface">
-                  {evTitle || 'Untitled Draft Event'}
+                  {evTitle || "Untitled Draft Event"}
                 </h3>
                 <p className="font-body text-body-md text-light-on-surface-variant leading-relaxed">
-                  {evDesc || 'Add an event description before publishing.'}
+                  {evDesc || "Add an event description before publishing."}
                 </p>
                 <div className="font-mono text-mono-sm text-light-on-surface pt-3 border-t border-light-outline-variant">
-                  Closes: {evCloseDisplay} · Dates: {evDatesDisplay} · Team size: {evMinSize}–{evMaxSize}
+                  Closes: {evCloseDisplay} · Dates: {evDatesDisplay} · Team
+                  size: {evMinSize}–{evMaxSize}
                 </div>
               </div>
             ) : (
@@ -614,7 +708,9 @@ export const HostDashboardPage: React.FC = () => {
                     </select>
                   </label>
                   <label className="flex flex-col gap-1">
-                    <span className="font-label text-label-md">City / Venue</span>
+                    <span className="font-label text-label-md">
+                      City / Venue
+                    </span>
                     <input
                       type="text"
                       value={evCity}
@@ -623,10 +719,14 @@ export const HostDashboardPage: React.FC = () => {
                     />
                   </label>
                   <label className="flex flex-col gap-1">
-                    <span className="font-label text-label-md">Registration route</span>
+                    <span className="font-label text-label-md">
+                      Registration route
+                    </span>
                     <select
                       value={evRegMode}
-                      onChange={(e) => setEvRegMode(e.target.value as 'external' | 'native')}
+                      onChange={(e) =>
+                        setEvRegMode(e.target.value as "external" | "native")
+                      }
                       className="px-gutter-sm min-h-[44px] border border-light-outline-variant rounded-none font-body text-body-md"
                     >
                       <option value="native">Direct entry on HackAdda</option>
@@ -637,7 +737,9 @@ export const HostDashboardPage: React.FC = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
                   <label className="flex flex-col gap-1">
-                    <span className="font-label text-label-md">Official source URL (HTTPS)</span>
+                    <span className="font-label text-label-md">
+                      Official source URL (HTTPS)
+                    </span>
                     <input
                       type="url"
                       value={evSourceUrl}
@@ -646,7 +748,9 @@ export const HostDashboardPage: React.FC = () => {
                     />
                   </label>
                   <label className="flex flex-col gap-1">
-                    <span className="font-label text-label-md">Registration URL (HTTPS)</span>
+                    <span className="font-label text-label-md">
+                      Registration URL (HTTPS)
+                    </span>
                     <input
                       type="url"
                       value={evRegUrl}
@@ -658,23 +762,39 @@ export const HostDashboardPage: React.FC = () => {
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm">
                   <label className="flex flex-col gap-1">
-                    <span className="font-label text-label-md">Reg close (IST)</span>
+                    <span className="font-label text-label-md">
+                      Reg close (IST)
+                    </span>
                     <input
-                      type="text"
+                      type="datetime-local"
                       value={evCloseDisplay}
                       onChange={(e) => setEvCloseDisplay(e.target.value)}
                       className="px-gutter-sm min-h-[44px] border border-light-outline-variant rounded-none font-mono text-mono-sm"
                     />
                   </label>
                   <label className="flex flex-col gap-1">
-                    <span className="font-label text-label-md">Event dates</span>
+                    <span className="font-label text-label-md">
+                      Event dates
+                    </span>
                     <input
-                      type="text"
+                      type="datetime-local"
                       value={evDatesDisplay}
                       onChange={(e) => setEvDatesDisplay(e.target.value)}
                       className="px-gutter-sm min-h-[44px] border border-light-outline-variant rounded-none font-mono text-mono-sm"
                     />
                   </label>
+                  <label className="flex flex-col gap-1">
+                    <span className="font-label text-label-md">
+                      Event ends (local time)
+                    </span>
+                    <input
+                      type="datetime-local"
+                      value={evEndIso}
+                      onChange={(e) => setEvEndIso(e.target.value)}
+                      className="px-gutter-sm min-h-[44px] border border-light-outline-variant rounded-none font-mono text-mono-sm"
+                    />
+                  </label>
+
                   <label className="flex flex-col gap-1">
                     <span className="font-label text-label-md">Min team</span>
                     <input
@@ -725,7 +845,7 @@ export const HostDashboardPage: React.FC = () => {
                     onClick={() => handleSaveEvent(true)}
                     className="px-gutter-md min-h-[44px] bg-light-primary text-light-on-primary font-label text-label-md"
                   >
-                    {editorBusy ? 'Saving...' : 'Publish event live'}
+                    {editorBusy ? "Saving..." : "Publish event live"}
                   </button>
                 </div>
               </div>
@@ -735,7 +855,7 @@ export const HostDashboardPage: React.FC = () => {
       )}
 
       {/* TAB 3: ANNOUNCEMENTS & SCHEDULE UPDATES */}
-      {activeTab === 'announcements' && (
+      {activeTab === "announcements" && (
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-6 bg-light-surface-container-lowest border border-light-on-surface p-6 lg:p-8 flex flex-col gap-5">
             <h2 className="font-headline text-headline-md text-light-on-surface">
@@ -743,11 +863,11 @@ export const HostDashboardPage: React.FC = () => {
             </h2>
             {annFeedback && (
               <div
-                role={annFeedback.kind === 'err' ? 'alert' : 'status'}
+                role={annFeedback.kind === "err" ? "alert" : "status"}
                 className={`p-4 border font-body text-body-sm ${
-                  annFeedback.kind === 'err'
-                    ? 'border-light-error bg-light-error-container text-light-on-error-container'
-                    : 'border-light-primary bg-light-secondary-container text-light-on-secondary-container'
+                  annFeedback.kind === "err"
+                    ? "border-light-error bg-light-error-container text-light-on-error-container"
+                    : "border-light-primary bg-light-secondary-container text-light-on-secondary-container"
                 }`}
               >
                 {annFeedback.text}
@@ -757,7 +877,9 @@ export const HostDashboardPage: React.FC = () => {
             {activeAnnEvent ? (
               <>
                 <label className="flex flex-col gap-1.5">
-                  <span className="font-label text-label-md">Target hosted event</span>
+                  <span className="font-label text-label-md">
+                    Target hosted event
+                  </span>
                   <select
                     value={activeAnnEvent.id}
                     onChange={(e) => setAnnEventId(e.target.value)}
@@ -772,7 +894,9 @@ export const HostDashboardPage: React.FC = () => {
                 </label>
 
                 <label className="flex flex-col gap-1.5">
-                  <span className="font-label text-label-md">Announcement title *</span>
+                  <span className="font-label text-label-md">
+                    Announcement title *
+                  </span>
                   <input
                     type="text"
                     value={annTitle}
@@ -810,7 +934,7 @@ export const HostDashboardPage: React.FC = () => {
                   <button
                     type="button"
                     disabled={annBusy}
-                    onClick={() => handleLifecycleSubmit('announce')}
+                    onClick={() => handleLifecycleSubmit("announce")}
                     className="px-5 min-h-[44px] bg-light-primary text-light-on-primary font-label text-label-md"
                   >
                     Post announcement
@@ -818,7 +942,7 @@ export const HostDashboardPage: React.FC = () => {
                   <button
                     type="button"
                     disabled={annBusy}
-                    onClick={() => setConfirmLifecycle('postpone')}
+                    onClick={() => setConfirmLifecycle("postpone")}
                     className="px-5 min-h-[44px] border border-warning text-warning font-label text-label-md"
                   >
                     Postpone event
@@ -826,7 +950,7 @@ export const HostDashboardPage: React.FC = () => {
                   <button
                     type="button"
                     disabled={annBusy}
-                    onClick={() => setConfirmLifecycle('cancel')}
+                    onClick={() => setConfirmLifecycle("cancel")}
                     className="px-5 min-h-[44px] border border-light-error text-light-error font-label text-label-md"
                   >
                     Cancel event
@@ -847,13 +971,24 @@ export const HostDashboardPage: React.FC = () => {
             {activeAnnEvent && activeAnnEvent.announcements.length > 0 ? (
               <div className="divide-y divide-light-outline-variant">
                 {activeAnnEvent.announcements.map((a) => (
-                  <div key={a.id} className="py-4 first:pt-1 last:pb-1 flex flex-col gap-1.5">
+                  <div
+                    key={a.id}
+                    className="py-4 first:pt-1 last:pb-1 flex flex-col gap-1.5"
+                  >
                     <div className="flex items-center justify-between font-mono text-mono-sm">
-                      <span className="uppercase text-light-primary">{a.kind}</span>
-                      <span className="text-light-outline">{a.publishedAtIst}</span>
+                      <span className="uppercase text-light-primary">
+                        {a.kind}
+                      </span>
+                      <span className="text-light-outline">
+                        {a.publishedAtIst}
+                      </span>
                     </div>
-                    <p className="font-title text-title-md text-light-on-surface">{a.title}</p>
-                    <p className="font-body text-body-sm text-light-on-surface-variant leading-relaxed">{a.body}</p>
+                    <p className="font-title text-title-md text-light-on-surface">
+                      {a.title}
+                    </p>
+                    <p className="font-body text-body-sm text-light-on-surface-variant leading-relaxed">
+                      {a.body}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -867,7 +1002,7 @@ export const HostDashboardPage: React.FC = () => {
       )}
 
       {/* TAB 4: APPROVAL RECORD */}
-      {activeTab === 'approval' && (
+      {activeTab === "approval" && (
         <section className="max-w-2xl bg-light-surface-container-lowest border border-light-on-surface p-6 sm:p-8 flex flex-col gap-6">
           <div className="flex items-center justify-between gap-4 border-b border-light-outline-variant pb-4">
             <div className="flex flex-col gap-1">
@@ -895,7 +1030,9 @@ export const HostDashboardPage: React.FC = () => {
               <dt className="font-mono text-mono-sm text-light-on-surface-variant uppercase">
                 Last reviewed
               </dt>
-              <dd className="text-light-on-surface mt-1">{myOrg.updatedAtDisplay}</dd>
+              <dd className="text-light-on-surface mt-1">
+                {myOrg.updatedAtDisplay}
+              </dd>
             </div>
             <div className="sm:col-span-2">
               <dt className="font-mono text-mono-sm text-light-on-surface-variant uppercase">
@@ -909,14 +1046,16 @@ export const HostDashboardPage: React.FC = () => {
               <dt className="font-mono text-mono-sm text-light-on-surface-variant uppercase">
                 Verification note
               </dt>
-              <dd className="text-light-on-surface mt-1 leading-relaxed">{myOrg.statusReason}</dd>
+              <dd className="text-light-on-surface mt-1 leading-relaxed">
+                {myOrg.statusReason}
+              </dd>
             </div>
           </dl>
         </section>
       )}
 
       <ConfirmDialog
-        open={confirmLifecycle === 'postpone'}
+        open={confirmLifecycle === "postpone"}
         title="Confirm event postponement?"
         description={
           revisedDates.trim()
@@ -926,18 +1065,18 @@ export const HostDashboardPage: React.FC = () => {
         confirmLabel="Postpone event"
         loading={annBusy}
         onCancel={() => setConfirmLifecycle(null)}
-        onConfirm={() => handleLifecycleSubmit('postpone')}
+        onConfirm={() => handleLifecycleSubmit("postpone")}
       />
 
       <ConfirmDialog
-        open={confirmLifecycle === 'cancel'}
+        open={confirmLifecycle === "cancel"}
         title="Cancel this competition?"
         description={`Cancelling "${activeAnnEvent?.title}" freezes all team recruitment, closes pending join requests, closes direct entries, and keeps the cancellation banner visible on saved dashboards.`}
         confirmLabel="Confirm cancellation"
         destructive
         loading={annBusy}
         onCancel={() => setConfirmLifecycle(null)}
-        onConfirm={() => handleLifecycleSubmit('cancel')}
+        onConfirm={() => handleLifecycleSubmit("cancel")}
       />
     </div>
   );

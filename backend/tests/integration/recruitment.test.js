@@ -6,6 +6,7 @@ import { createApp } from '../../src/app.js';
 import { createDatabase } from '../../src/config/database.js';
 import { createWorkspaceRouter } from '../../src/routes/workspace.js';
 import { eraseDueAccounts, sendDeadlineReminders } from '../../src/jobs/maintenance.js';
+import { buildUiState } from '../../src/services/ui-state.js';
 
 test('MongoDB enforces last-seat capacity and organizer ownership', {
   skip: !process.env.MONGODB_TEST_URI,
@@ -65,6 +66,18 @@ test('MongoDB enforces last-seat capacity and organizer ownership', {
   assert.equal(await db.collection('memberships').countDocuments({ teamId: team, active: true }), 2);
   assert.equal((await db.collection('openings').findOne({ _id: opening })).remaining, 0);
   assert.equal(await db.collection('notifications').countDocuments({ kind: 'join_request_accepted' }), 1);
+  await buildUiState(db, { _id: leader });
+  const snapshotResponse = await fetch(url + '/ui/state', {
+    headers: { cookie: 'hackadda_session=' + tokens[0] },
+  });
+  assert.equal(snapshotResponse.status, 200);
+  const snapshot = (await snapshotResponse.json()).data;
+  assert.equal(snapshot.currentUserId, leader);
+  assert.equal(snapshot.teams.find((row) => row.id === team).members.length, 2);
+  assert.ok(snapshot.members.every((member) => member.password === ''));
+  const publicState = (await (await fetch(url + '/ui/state')).json()).data;
+  assert.equal(publicState.currentUserId, null);
+  assert.equal(publicState.requests.length, 0);
   assert.equal((await send('/organizers/applications', 0, {
     organization: 'College Club', evidenceUrl: 'https://college.example/club',
   })).status, 201);

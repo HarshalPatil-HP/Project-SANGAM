@@ -3,6 +3,8 @@ import { Router } from 'express';
 import { ObjectId } from 'mongodb';
 import { addEngagementRoutes } from './engagement.js';
 import { listPagination } from '../middlewares/list-pagination.js';
+import { buildUiState } from '../services/ui-state.js';
+import { sessionAccountFilter } from '../services/identity.js';
 import { createWorkspaceController } from '../controllers/workspace.js';
 
 const publicStatuses = ['published', 'closed', 'completed', 'postponed', 'cancelled'];
@@ -27,6 +29,17 @@ export function createWorkspaceRouter({ db, transaction, origin, ensureIndexes }
   const opportunities = db.collection('opportunities');
   const comments = db.collection('opportunity_comments');
   const consents = db.collection('registration_consents');
+  router.get('/ui/state', async (req, res, next) => {
+    try {
+      await ensureIndexes();
+      let actor = null;
+      try {
+        const filter = await sessionAccountFilter(sessions, req);
+        actor = await accounts.findOne(filter, { projection: { _id: 1, role: 1 } });
+      } catch (error) { if (error.status !== 401) throw error; }
+      res.json({ success: true, data: await buildUiState(db, actor) });
+    } catch (error) { next(error); }
+  });
 
   const handle = createWorkspaceController({ accounts, sessions, transaction, origin, ensureIndexes });
   const write = { write: true };
@@ -87,7 +100,7 @@ export function createWorkspaceRouter({ db, transaction, origin, ensureIndexes }
     const event = required(await events.findOne({ id: team.eventId, status: { $in: publicStatuses } }));
     const available = event.status === 'published' && Date.parse(event.regCloseIso) > Date.now();
     const positions = available ? await openings.find({
-      teamId: team._id, remaining: { $gt: 0 }, closesAt: { $gt: new Date() },
+      teamId: team._id, paused: { $ne: true }, remaining: { $gt: 0 }, closesAt: { $gt: new Date() },
     }, { projection: { _id: 1, title: 1, skill: 1, remaining: 1, closesAt: 1 } }).limit(50).toArray() : [];
     return { ...team, openings: positions };
   }, anonymous));
@@ -137,7 +150,9 @@ export function createWorkspaceRouter({ db, transaction, origin, ensureIndexes }
     if (team.occupied + remaining + allocated.reduce((sum, row) => sum + row.remaining, 0) > team.capacity) throw fault(409);
     const title = body.title === undefined ? current.title : label(body.title, 80);
     const skill = body.skill === undefined ? current.skill : label(body.skill, 80);
-    await openings.updateOne({ _id: openingId }, { $set: { title, skill, closesAt, remaining } }, options);
+    if (body.paused !== undefined && typeof body.paused !== 'boolean') throw fault(400);
+    await openings.updateOne({ _id: openingId }, { $set: { title, skill, closesAt, remaining,
+      ...(body.paused !== undefined ? { paused: body.paused } : {}) } }, options);
     if (!remaining) await requests.updateMany({ openingId, status: 'pending' },
       { $set: { status: 'closed', decidedAt: new Date() } }, options);
     await record(actor, 'opening.edited', openingId, options);
@@ -146,7 +161,7 @@ export function createWorkspaceRouter({ db, transaction, origin, ensureIndexes }
     const introduction = label(req.body?.introduction, 1000);
     const team = await lockTeam(id(req.params.teamId), options);
     await lockEvent(team.eventId, options);
-    const opening = required(await openings.findOne({ _id: id(req.params.openingId), teamId: team._id,
+    const opening = required(await openings.findOne({ _id: id(req.params.openingId), teamId: team._id, paused: { $ne: true },
       remaining: { $gt: 0 }, closesAt: { $gt: new Date() } }, options), 409);
     if (await memberships.findOne({ eventId: team.eventId, accountId: actor._id, active: true }, options)) throw fault(409);
     const request = { _id: randomUUID(), openingId: opening._id, teamId: team._id, eventId: team.eventId,
@@ -180,7 +195,7 @@ export function createWorkspaceRouter({ db, transaction, origin, ensureIndexes }
       await lockEvent(team.eventId, options);
       if (team.occupied >= team.capacity) throw fault(409);
       await lockMembershipAccount(request.applicantId, options);
-      const opening = required(await openings.findOneAndUpdate({ _id: request.openingId, teamId: team._id,
+      const opening = required(await openings.findOneAndUpdate({ _id: request.openingId, teamId: team._id, paused: { $ne: true },
         remaining: { $gt: 0 }, closesAt: { $gt: new Date() } }, { $inc: { remaining: -1 } },
       { ...options, returnDocument: 'after' }), 409);
       await memberships.insertOne({ eventId: team.eventId, teamId: team._id, accountId: request.applicantId, active: true }, options);
@@ -207,6 +222,14 @@ export function createWorkspaceRouter({ db, transaction, origin, ensureIndexes }
     const team = await lockTeam(id(req.params.teamId), options, actor._id);
     await teams.updateOne({ _id: team._id }, { $set: { coordinationUrl } }, options);
     await record(actor, 'team.coordination_changed', team._id, options);
+  }, empty));
+  router.post('/teams/:teamId/recruitment/reopen', handle(async (req, actor, options) => {
+    const team = await lockTeam(id(req.params.teamId), options, actor._id);
+    await lockEvent(team.eventId, options);
+    if (team.occupied >= team.capacity) throw fault(409);
+    await openings.updateMany({ teamId: team._id, remaining: { $gt: 0 }, closesAt: { $gt: new Date() } },
+      { $set: { paused: false } }, options);
+    await record(actor, 'team.recruitment_reopened', team._id, options);
   }, empty));
   router.post('/teams/:teamId/leave', handle(async (req, actor, options) => {
     const team = await lockTeam(id(req.params.teamId), options);
@@ -358,6 +381,53 @@ export function createWorkspaceRouter({ db, transaction, origin, ensureIndexes }
   }
   router.post('/host/events', handle(async (req, actor, options) =>
     publishEvent(req.body ?? {}, actor, options, await hostGrant(actor, options, true)), create));
+  router.post('/host/events/ui', handle(async (req, actor, options) => {
+    const grant = await hostGrant(actor, options, true);
+    const body = req.body ?? {};
+    const start = isoDate(body.eventStartIso);
+    const close = isoDate(body.regCloseIso);
+    const end = isoDate(body.eventEndIso);
+    const normalized = { ...body, eventStartIso: start, eventEndIso: end, regCloseIso: close,
+      regOpenIso: new Date(Math.min(Date.now(), Date.parse(close) - 60000)).toISOString(),
+      timeZone: 'Asia/Kolkata', eligibility: 'Students and developers', registrationSiteName: 'Organizer website' };
+    if (body.id) {
+      const eventId = id(body.id);
+      if (!(close <= start && start < end)) throw fault(400);
+      if (!['Online', 'Hybrid', 'In-person'].includes(body.mode) || !['native', 'external'].includes(body.registrationMode)) throw fault(400);
+      const minTeamSize = positive(body.minTeamSize, 100);
+      const maxTeamSize = positive(body.maxTeamSize, 100);
+      if (minTeamSize > maxTeamSize) throw fault(400);
+      if (await teams.findOne({ eventId, archived: false, capacity: { $gt: maxTeamSize } }, options)) throw fault(409);
+      const existing = required(await events.findOne({ id: eventId, organizerId: grant._id }, options));
+      if (existing.registrationMode !== body.registrationMode && await registrations.findOne({ eventId }, options)) throw fault(409);
+      const changes = { title: label(body.title, 120), description: label(body.description, 4000),
+        regCloseIso: close, eventStartIso: start, eventEndIso: end, mode: body.mode,
+        city: label(body.city || '', 120, body.mode === 'Online' ? 0 : 1), minTeamSize, maxTeamSize,
+        sourceUrl: secureUrl(body.sourceUrl), registrationMode: body.registrationMode,
+        registrationUrl: body.registrationMode === 'external' ? secureUrl(body.registrationUrl) : '',
+        nativeIntakeOpen: body.registrationMode === 'native' && Boolean(body.publishNow),
+        status: body.publishNow ? 'published' : 'draft' };
+      const result = await events.updateOne({ id: eventId, organizerId: grant._id }, { $set: changes }, options);
+      if (!result.matchedCount) throw fault(404);
+      await record(actor, 'event.edited', eventId, options);
+      return { id: eventId };
+    }
+    const result = await publishEvent(normalized, actor, options, grant);
+    if (!body.publishNow) await events.updateOne({ id: result.id }, { $set: { status: 'draft' } }, options);
+    return result;
+  }, create));
+  router.patch('/host/events/:eventId/registrations/:registrationId', handle(async (req, actor, options) => {
+    const grant = await hostGrant(actor, options, true);
+    const eventId = id(req.params.eventId);
+    required(await events.findOne({ id: eventId, organizerId: grant._id }, options));
+    const status = req.body?.status;
+    if (!['confirmed', 'declined'].includes(status)) throw fault(400);
+    const reason = label(req.body?.reason, 500);
+    const entry = required(await registrations.findOne({ _id: id(req.params.registrationId), eventId }, options));
+    const filter = entry.batchId ? { eventId, batchId: entry.batchId } : { _id: entry._id };
+    await registrations.updateMany(filter, { $set: { status, decisionReason: reason } }, options);
+    await record(actor, 'registration.' + status, entry._id, options, reason);
+  }, empty));
   router.get('/host/events', handle(async (_req, actor, options) => {
     const grant = await hostGrant(actor, options);
     return events.find({ organizerId: grant._id }, { projection: { recruitmentRevision: 0 } }).limit(100).toArray();
@@ -495,6 +565,11 @@ export function createWorkspaceRouter({ db, transaction, origin, ensureIndexes }
     const opportunity = { _id: randomUUID(), authorId: actor._id, sourceUrl: url.href,
       title: label(req.body?.title, 120), description: label(req.body?.description, 2000),
       status: 'published', createdAt: new Date(), sourceLabel: 'Community' };
+    if (req.body?.eventId) {
+      const eventId = id(req.body.eventId);
+      required(await events.findOne({ id: eventId, status: { $in: publicStatuses } }, options));
+      opportunity.eventId = eventId;
+    }
     await opportunities.insertOne(opportunity, options);
     return { id: opportunity._id };
   }, create));
@@ -540,6 +615,25 @@ export function createWorkspaceRouter({ db, transaction, origin, ensureIndexes }
     await reports.insertOne({ _id: reportId, eventId, reporterId: actor._id, reason, status: 'open', createdAt: new Date() }, options);
     return { id: reportId };
   }, create));
+  router.post('/reports', handle(async (req, actor, options) => {
+    const type = req.body?.targetType;
+    const targetId = id(req.body?.targetId);
+    const reason = label(req.body?.reason, 500);
+    const mapping = { event: events, team: teams, profile: accounts, discussion: opportunities };
+    const collection = mapping[type];
+    if (!collection) throw fault(400);
+    const ids = ObjectId.isValid(targetId) ? [targetId, new ObjectId(targetId)] : [targetId];
+    const filter = type === 'event' ? { id: targetId, status: { $in: publicStatuses } }
+      : type === 'team' ? { _id: targetId, archived: false }
+      : type === 'profile' ? { _id: { $in: ids }, hiddenByDeletion: { $ne: true } }
+      : { _id: targetId, status: 'published' };
+    required(await collection.findOne(filter, options));
+    const reportId = randomUUID();
+    await reports.insertOne({ _id: reportId, targetType: type, targetId,
+      eventId: type === 'event' ? targetId : type + ':' + targetId,
+      reporterId: actor._id, reason, status: 'open', createdAt: new Date() }, options);
+    return { id: reportId };
+  }, create));
   router.get('/ops/reports', handle((req, actor) => {
     if (actor.role !== 'operator') throw fault(403);
     return reports.find({ status: 'open' }).sort({ createdAt: 1, _id: 1 }).skip(req.listSkip).limit(req.listLimit).toArray();
@@ -573,7 +667,20 @@ export function createWorkspaceRouter({ db, transaction, origin, ensureIndexes }
     const report = required(await reports.findOneAndUpdate({ _id: id(req.params.reportId), status: 'open' },
       { $set: { status: action === 'hide' ? 'hidden' : 'dismissed', resolvedAt: new Date() } }, options), 409);
     if (action === 'hide') {
-      await events.updateOne({ id: report.eventId }, { $set: { status: 'hidden' } }, options);
+      const type = report.targetType || 'event';
+      if (type === 'event') await events.updateOne({ id: report.eventId }, { $set: { status: 'hidden' } }, options);
+      if (type === 'discussion') await opportunities.updateOne({ _id: report.targetId }, { $set: { status: 'hidden' } }, options);
+      if (type === 'team') {
+        await lockTeam(report.targetId, options);
+        await teams.updateOne({ _id: report.targetId }, { $set: { archived: true } }, options);
+        await memberships.updateMany({ teamId: report.targetId, active: true }, { $set: { active: false, endedAt: new Date() } }, options);
+        await requests.updateMany({ teamId: report.targetId, status: 'pending' }, { $set: { status: 'closed' } }, options);
+      }
+      if (type === 'profile') {
+        const ids = ObjectId.isValid(report.targetId) ? [report.targetId, new ObjectId(report.targetId)] : [report.targetId];
+        if (String(actor._id) === report.targetId) throw fault(403);
+        await accounts.updateOne({ _id: { $in: ids } }, { $set: { isSuspended: true, sessionsRevokedAt: new Date() } }, options);
+      }
       await requests.updateMany({ eventId: report.eventId, status: 'pending' },
         { $set: { status: 'closed', decidedAt: new Date() } }, options);
     }

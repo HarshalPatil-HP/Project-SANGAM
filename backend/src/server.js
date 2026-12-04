@@ -91,6 +91,7 @@ async function start() {
       origin: origin.origin, secure, ensureIndexes,
       deliverVerification: deliverLink('verify', 'verificationUrl'),
       deliverReset: deliverLink('reset', 'resetUrl'),
+      demoVerification: process.env.DEMO_EMAIL_VERIFICATION === 'true',
     }),
   });
   const server = app.listen(port, () => console.info(JSON.stringify({ event: 'api_listening', port })));

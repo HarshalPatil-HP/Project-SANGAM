@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useAppStore } from '../context/AppContext';
 import { SIMULATED_NOW_DISPLAY } from '../data/seedData';
 import { DevRoleToolbar } from './DevRoleToolbar';
+import { markNotificationsRead } from '../store/hackaddaStore';
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { store, currentUser } = useAppStore();
@@ -104,7 +105,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                         key={n.id}
                         to={n.linkTo}
                         onClick={() => {
-                          n.read = true;
+                          void markNotificationsRead().catch(() => {});
                           setNotifOpen(false);
                         }}
                         className="block p-gutter-sm hover:bg-light-surface-container-low"
@@ -219,7 +220,6 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         </NavLink>
       </nav>
 
-      <DevRoleToolbar />
     </div>
   );
 };

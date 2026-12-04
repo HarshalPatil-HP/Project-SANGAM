@@ -22,8 +22,8 @@
 - [x] Serve the built frontend and API from one Render origin and verify SPA fallback against Atlas.
 - [x] Run six API tests with the MongoDB integration test enabled and no skipped tests.
 
-1. [ ] Integrate the original styled pages with the live backend. Original routes were restored after a design regression and currently use the prototype store. Live routes retain tested API functionality. Ten original routes render without JavaScript errors.
-2. [ ] Supply SMTP credentials and verify actual signup and recovery delivery. SMTP and HTTPS adapters are implemented.
+1. [x] Connect original styled pages to server state and backend mutations. Original signup, demo verification, session reload and event publishing were verified in Edge against MongoDB.
+2. [ ] For the college demo, enable DEMO_EMAIL_VERIFICATION=true in Render. SMTP and password recovery email delivery remain future scope by user instruction.
 3. [ ] Choose the deployment retention period and configure the maintenance schedule. Physical account erasure is implemented.
 4. [x] Add community reactions and bookmarks, organizer participation totals, saved-event reminders and skill-based recommendations.
 5. [ ] Run deployment acceptance checks for backups, monitoring, load, accessibility, and end-to-end browser behavior.
