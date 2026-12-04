@@ -1,6 +1,9 @@
 # Project memory
 
 ## Latest milestone
+Added roster-specific registration consent, atomic team registration, member discussions, opening edits, and host intake and schedule APIs.
+The college demo supports organizer approval and revocation, hosted events, individual native registration, opportunity sharing, and notifications. Use `/live-community` and the dedicated demo account script. Live replica-set tests cover organizer approval and revocation alongside concurrent recruitment.
+
 MongoDB workspace APIs support curated events, saved events, transactional recruitment, reports, and account deletion intake. React `/live-events` uses live catalogue and recruitment APIs. The original prototype routes still use fixture data. Database concurrency is covered by an opt-in replica-set test.
 
 ## Current state

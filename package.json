@@ -6,6 +6,7 @@
   "scripts": {
     "dev:api": "node --watch backend/src/server.js",
     "start:api": "node backend/src/server.js",
+    "demo:account": "node backend/src/provision-demo.js",
     "test:api": "node --test backend/tests/integration/*.test.js",
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",

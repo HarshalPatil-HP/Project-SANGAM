@@ -5,6 +5,7 @@ import { AppProvider } from './context/AppContext';
 import { AuthPage } from './pages/AuthPage';
 import { AccountPage } from './pages/AccountPage';
 import { LiveEventsPage } from './pages/LiveEventsPage';
+import { LiveCommunityPage } from './pages/LiveCommunityPage';
 import { CommunityPage } from './pages/CommunityPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { EventDetailPage } from './pages/EventDetailPage';
@@ -76,6 +77,7 @@ export default function App() {
             <Route path="/auth" element={<AuthPage />} />
             <Route path="/account" element={<AccountPage />} />
             <Route path="/live-events" element={<LiveEventsPage />} />
+            <Route path="/live-community" element={<LiveCommunityPage />} />
             <Route path="/report" element={<ReportPage />} />
             <Route path="/ops" element={<OpsQueuePage />} />
             <Route path="/community" element={<CommunityPage />} />

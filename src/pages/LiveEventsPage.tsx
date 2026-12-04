@@ -3,12 +3,12 @@ import type { FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 
 type EventRecord = { id: string; title: string; organizer: string; description: string; minTeamSize: number; maxTeamSize: number;
-  regCloseIso: string; sourceUrl: string; registrationUrl: string; status: string };
+  regCloseIso: string; sourceUrl: string; registrationUrl: string; registrationMode: string; status: string };
 type Team = { _id: string; name: string; occupied: number; capacity: number; coordinationUrl?: string };
 type Opening = { _id: string; title: string; skill: string; remaining: number };
 type Request = { _id: string; introduction: string; status: string; teamId: string };
 
-async function request<T>(path: string, method = 'GET', body?: object): Promise<T> {
+export async function request<T>(path: string, method = 'GET', body?: object): Promise<T> {
   const response = await fetch('/api/v1' + path, {
     method, headers: body ? { 'content-type': 'application/json' } : undefined,
     body: body ? JSON.stringify(body) : undefined,
@@ -90,6 +90,7 @@ export function LiveEventsPage() {
       <h1 className="text-2xl font-semibold">Live hackathon directory</h1>
       <div className="flex flex-wrap gap-3">
         <Link className={button} to="/account">Account</Link>
+        <Link className={button} to="/live-community">Community and hosting</Link>
         <button className={button} disabled={busy} onClick={() => void perform(loadDashboard)}>Load my activity</button>
       </div>
       <p role="status">{message}</p>
@@ -109,8 +110,13 @@ export function LiveEventsPage() {
         <p>{selected.description}</p>
         <p>Registration closes {new Date(selected.regCloseIso).toLocaleString()}</p>
         <a className="underline" href={selected.sourceUrl}>Official source</a>
-        {selected.status === 'published' && Date.parse(selected.regCloseIso) > Date.now() &&
+        {selected.status === 'published' && selected.registrationMode !== 'native' && Date.parse(selected.regCloseIso) > Date.now() &&
           <a className="underline" href={selected.registrationUrl}>Organizer registration</a>}
+        {selected.status === 'published' && selected.registrationMode === 'native' && <button className={button}
+          disabled={busy} onClick={() => void perform(async () => {
+            await request('/events/' + selected.id + '/registrations', 'POST', { confirm: true });
+            setMessage('Registration confirmed.');
+          })}>Register as an individual</button>}
         <div className="flex gap-2">
           <button className={button} disabled={busy} onClick={() => void perform(async () => {
             const exists = saved.includes(selected.id);
@@ -118,6 +124,13 @@ export function LiveEventsPage() {
             setSaved(exists ? saved.filter((id) => id !== selected.id) : [...saved, selected.id]);
           })}>{saved.includes(selected.id) ? 'Remove saved event' : 'Save event'}</button>
         </div>
+        <form className="grid gap-2" onSubmit={(event) => submit(event, async (fields) => {
+          await request('/events/' + selected.id + '/reports', 'POST', { reason: fields.get('reason') });
+          setMessage('Report submitted.');
+        })}>
+          <label>Report reason <input className={input} name="reason" required maxLength={500} /></label>
+          <button className={button} disabled={busy}>Report event</button>
+        </form>
         <form className="grid gap-2" onSubmit={(event) => submit(event, async (fields) => {
           await request('/teams', 'POST', { eventId: selected.id, name: fields.get('name'),
             description: fields.get('description'), capacity: Number(fields.get('capacity')) });
@@ -176,6 +189,14 @@ export function LiveEventsPage() {
       {ownTeams.map((item) => <section className={section} key={item._id}>
         <button className={button} disabled={busy} onClick={() => void perform(() => selectTeam(item._id))}>{item.name}</button>
         {item.coordinationUrl && <a className="underline" href={item.coordinationUrl}>Team coordination</a>}
+        <button className={button} disabled={busy} onClick={() => void perform(async () => {
+          await request('/teams/' + item._id + '/registration-consent', 'PUT', { confirm: true });
+          setMessage('Consent saved for the current roster.');
+        })}>Consent to team registration</button>
+        <button className={button} disabled={busy} onClick={() => void perform(async () => {
+          await request('/teams/' + item._id + '/registration', 'POST');
+          setMessage('Team registration confirmed.');
+        })}>Register team as leader</button>
       </section>)}
       {requests.map((item) => <section className={section} key={item._id}>
         <p>{item.introduction} · {item.status}</p>

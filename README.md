@@ -14,6 +14,8 @@ Open `/live-events` for the MongoDB catalogue and team recruitment. An existing 
 
 Set `MONGODB_TEST_URI` to a dedicated test replica set before running `npm run test:api` to include the concurrency test. The test creates and drops its own randomly named database.
 
+For a college demo without an email provider, use a separate database whose name starts with `hackadda_demo`. Set `DEMO_EMAIL`, `DEMO_PASSWORD` (at least 12 characters) and `DEMO_ROLE` (`member` or `operator`) in the shell or ignored `.env`, then run `npm run demo:account` for each demo account. Sign in at `/account`. Open `/live-events` for team recruitment and `/live-community` for sharing, organizer approval, event publishing, and notifications.
+
 This contains everything you need to run your app locally.
 
 View your app in AI Studio: https://ai.studio/apps/e10fe518-3591-4e4f-b03e-f596243b1db8

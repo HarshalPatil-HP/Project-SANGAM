@@ -55,6 +55,16 @@ async function start() {
       connection.db.collection('reports').createIndex({ status: 1, createdAt: 1 }),
       connection.db.collection('reports').createIndex({ reporterId: 1, eventId: 1 },
         { unique: true, partialFilterExpression: { status: 'open' } }),
+      connection.db.collection('organizers').createIndex({ status: 1 }),
+      connection.db.collection('events').createIndex({ organizerId: 1 }),
+      connection.db.collection('event_registrations').createIndex({ eventId: 1, accountId: 1 }, { unique: true }),
+      connection.db.collection('event_registrations').createIndex({ accountId: 1 }),
+      connection.db.collection('event_registrations').createIndex({ batchId: 1 }, { sparse: true }),
+      connection.db.collection('registration_consents').createIndex({ teamId: 1, accountId: 1 }, { unique: true }),
+      connection.db.collection('opportunity_comments').createIndex({ opportunityId: 1, hidden: 1, createdAt: -1 }),
+      connection.db.collection('notifications').createIndex({ accountId: 1, createdAt: -1 }),
+      connection.db.collection('opportunities').createIndex({ sourceUrl: 1 },
+        { unique: true, partialFilterExpression: { status: 'published' } }),
     ]).catch((error) => {
       indexes = undefined;
       throw error;

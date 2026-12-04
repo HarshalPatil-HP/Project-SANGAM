@@ -40,6 +40,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               <NavLink to="/explore" className={navLinkClass}>
                 Explore
               </NavLink>
+              <NavLink to="/live-events" className={navLinkClass}>Live workspace</NavLink>
               <NavLink to="/teams" className={navLinkClass}>
                 Team Builder
               </NavLink>

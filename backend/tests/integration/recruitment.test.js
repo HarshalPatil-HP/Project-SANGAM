@@ -6,7 +6,7 @@ import { createApp } from '../../src/app.js';
 import { createDatabase } from '../../src/config/database.js';
 import { createWorkspaceRouter } from '../../src/routes/workspace.js';
 
-test('MongoDB permits only one acceptance for the final seat', {
+test('MongoDB enforces last-seat capacity and organizer ownership', {
   skip: !process.env.MONGODB_TEST_URI,
 }, async (t) => {
   const database = createDatabase(process.env.MONGODB_TEST_URI, 'hackadda_test_' + randomUUID().replaceAll('-', ''));
@@ -15,11 +15,15 @@ test('MongoDB permits only one acceptance for the final seat', {
   });
   await database.check();
   const { db } = database;
+  await db.collection('registration_consents').createIndex({ teamId: 1, accountId: 1 }, { unique: true });
+  await db.collection('event_registrations').createIndex({ eventId: 1, accountId: 1 }, { unique: true });
   await db.collection('memberships').createIndex({ eventId: 1, accountId: 1 },
     { unique: true, partialFilterExpression: { active: true } });
   const leader = 'leader';
-  const members = [leader, 'one', 'two'];
-  await db.collection('accounts').insertMany(members.map((_id) => ({ _id, emailVerified: true })));
+  const members = [leader, 'one', 'two', 'operator'];
+  await db.collection('accounts').insertMany(members.map((_id) => ({
+    _id, emailVerified: true, ...( _id === 'operator' ? { role: 'operator' } : {}),
+  })));
   const tokens = members.map((_, index) => String(index + 1).repeat(64));
   await db.collection('sessions').insertMany(tokens.map((token, index) => ({
     _id: createHash('sha256').update(token).digest('hex'), accountId: members[index],
@@ -59,4 +63,48 @@ test('MongoDB permits only one acceptance for the final seat', {
   assert.equal((await decision(winner)).status, 200);
   assert.equal(await db.collection('memberships').countDocuments({ teamId: team, active: true }), 2);
   assert.equal((await db.collection('openings').findOne({ _id: opening })).remaining, 0);
+  assert.equal(await db.collection('notifications').countDocuments({ kind: 'join_request_accepted' }), 1);
+  assert.equal((await send('/organizers/applications', 0, {
+    organization: 'College Club', evidenceUrl: 'https://college.example/club',
+  })).status, 201);
+  const now = Date.now();
+  const date = (offset) => new Date(now + offset).toISOString();
+  const hostedEvent = {
+    title: 'College Sprint', description: 'Build a prototype', eligibility: 'Students', mode: 'Online',
+    timeZone: 'Asia/Kolkata', sourceUrl: 'https://college.example/event', registrationMode: 'native',
+    minTeamSize: 1, maxTeamSize: 4, regOpenIso: date(-60000), regCloseIso: date(60000),
+    eventStartIso: date(120000), eventEndIso: date(180000),
+  };
+  assert.equal((await send('/host/events', 0, hostedEvent)).status, 403);
+  assert.equal((await send('/ops/organizers/leader/decision', 1, { decision: 'approved', reason: 'Verified' })).status, 403);
+  assert.equal((await send('/ops/organizers/leader/decision', 3, { decision: 'approved', reason: 'Verified' })).status, 204);
+  const eventId = await created(await send('/host/events', 0, hostedEvent));
+  const entryId = await created(await send('/events/' + eventId + '/registrations', 1, { confirm: true }));
+  assert.equal((await db.collection('event_registrations').findOne({ _id: entryId })).accountId, 'one');
+  const registeredTeam = await created(await send('/teams', 0, {
+    eventId, name: 'Native team', description: 'Build a prototype', capacity: 2,
+  }));
+  const teamPath = '/teams/' + registeredTeam;
+  const nativeOpening = await created(await send(teamPath + '/openings', 0, {
+    title: 'Developer', skill: 'React', seats: 1, closesAt: date(45000),
+  }));
+  const application = await created(await send(teamPath + '/openings/' + nativeOpening + '/requests', 2, { introduction: 'Build UI' }));
+  assert.equal((await send(teamPath + '/join-requests/' + application + '/decision', 0, { decision: 'accepted' })).status, 200);
+  const consent = (member) => fetch(url + teamPath + '/registration-consent', {
+    method: 'PUT', headers: { origin, 'content-type': 'application/json',
+      cookie: 'hackadda_session=' + tokens[member] }, body: JSON.stringify({ confirm: true }),
+  });
+  assert.equal((await consent(0)).status, 204);
+  assert.equal((await send(teamPath + '/registration', 0, {})).status, 409);
+  assert.equal((await consent(2)).status, 204);
+  const batchId = await created(await send(teamPath + '/registration', 0, {}));
+  assert.equal(await db.collection('event_registrations').countDocuments({ batchId }), 2);
+  const opportunityId = await created(await send('/community/opportunities', 0, {
+    title: 'College opportunity', sourceUrl: 'https://college.example/info', description: 'Student competition',
+  }));
+  const commentsPath = '/community/opportunities/' + opportunityId + '/comments';
+  await created(await send(commentsPath, 2, { text: 'Is this online?' }));
+  assert.equal((await (await fetch(url + commentsPath)).json()).data[0].text, 'Is this online?');
+  assert.equal((await send('/ops/organizers/leader/decision', 3, { decision: 'revoked', reason: 'Grant ended' })).status, 204);
+  assert.equal((await send('/host/events', 0, hostedEvent)).status, 403);
 });

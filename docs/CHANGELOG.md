@@ -6,3 +6,5 @@ Added backend context and requirements. Confirmed MongoDB and added the Express 
 Added public event list and detail reads with bounded pagination, literal searching and a public field allowlist.
 Added password recovery and a React account portal with same-origin API requests. Password resets revoke sessions issued before the reset.
 Added transactional MVP workspace endpoints, a MongoDB concurrency integration test and the live events UI.
+Added organizer approval and hosting, individual event registration, community sharing, transactional in-app notifications, and local demo account provisioning.
+Added team consent and registration, community comments, opening edits, and host intake and schedule management.

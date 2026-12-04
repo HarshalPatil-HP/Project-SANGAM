@@ -46,3 +46,33 @@ Routes below are under `/api/v1`. Member writes require the session cookie and c
 | POST /ops/reports/:reportId/resolve | action hide or dismiss and reason, 204 |
 
 Invalid input returns 400. Missing sessions return 401, denied actions return 403 or scoped 404, and current-state or uniqueness conflicts return 409.
+# Community, hosting and notifications
+
+Routes below are under `/api/v1`. State changes use the session cookie and require the configured origin.
+
+| Method and path | Input and result |
+| --- | --- |
+| GET /community/opportunities | Public shared opportunities |
+| POST /community/opportunities | title, description and HTTPS sourceUrl, 201 |
+| POST /ops/opportunities/:opportunityId/hide | Operator supplies reason, 204 |
+| POST /organizers/applications | organization and HTTPS evidenceUrl, 201 |
+| GET /organizers/me | Current user's application state |
+| GET /ops/organizers | Pending organizer applications, operator only |
+| POST /ops/organizers/:applicationId/decision | Operator supplies approved, rejected or revoked as decision, and reason, 204 |
+| GET and POST /host/events | Own hosted events or publish using the same fields as operator publishing. Organization is derived from the grant. Optional registrationMode native enables individual registration. |
+| PATCH /host/events/:eventId | Authorized host supplies announcement title, body and kind update, postponed or cancelled, 204 |
+| GET /host/events/:eventId/registrations | Own event registrations, approved host only |
+| POST /events/:eventId/registrations | confirm true. Registers the signed-in member individually, 201. |
+| DELETE /events/:eventId/registrations/me | Withdraw own registration, 204 |
+| GET /me/registrations | Own registration records |
+| GET /me/notifications | Latest 100 notifications for signed-in member |
+| POST /me/notifications/read | Mark own notifications read, 204 |
+# Team registration and discussions
+
+`PUT /api/v1/teams/:teamId/registration-consent` accepts `confirm: true` for the current roster. DELETE on the same route withdraws pending consent. `POST /api/v1/teams/:teamId/registration` requires a leader and current consent from all active members. Each participant is registered in the same transaction. Individual withdrawals from a team registration withdraw the whole entry. A changed roster requires new consent.
+
+`PATCH /api/v1/teams/:teamId/openings/:openingId` accepts optional title, skill, closesAt, seats or close. Seats are remaining seats. Only the leader can edit. Closing also closes pending requests.
+
+`PATCH /api/v1/host/events/:eventId/intake` accepts an open boolean for a published native event. `PATCH /api/v1/host/events/:eventId/schedule` accepts ordered UTC registration and event dates and can resume a postponed event.
+
+GET and POST `/api/v1/community/opportunities/:opportunityId/comments` list or add discussion comments. POST accepts text up to 1500 characters. DELETE `/api/v1/community/comments/:commentId` hides a comment for its author or an operator.

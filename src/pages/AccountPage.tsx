@@ -123,6 +123,21 @@ export function AccountPage() {
         setProfile(null);
         setAction('login');
       })}>Sign out</button>}
+      {profile && <form className="mt-5 grid gap-2" onSubmit={(event) => {
+        event.preventDefault();
+        void perform(async () => {
+          const response = await fetch('/api/v1/me/account', { method: 'DELETE',
+            headers: { 'content-type': 'application/json' }, body: JSON.stringify({ confirm: true }) });
+          if (response.status === 409) throw new Error('Transfer or archive any teams you lead before deleting your account.');
+          if (!response.ok) throw new Error('Could not request account deletion.');
+          setProfile(null);
+          setAction('login');
+          setMessage('Account deletion requested. You are signed out.');
+        });
+      }}>
+        <label><input type="checkbox" required /> Confirm account deletion and immediate sign-out</label>
+        <button className={button} disabled={busy}>Request account deletion</button>
+      </form>}
       <p role="status" className="mt-4">{message}</p>
     </main>
   );
