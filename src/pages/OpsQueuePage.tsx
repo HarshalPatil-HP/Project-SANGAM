@@ -122,6 +122,10 @@ export const OpsQueuePage: React.FC = () => {
     decision: 'approved' | 'rejected' | 'revoked'
   ) {
     setFeedback(null);
+    if (decision === 'rejected' && !grantReasons[orgId]?.trim()) {
+      setFeedback({ kind: 'err', text: 'Please enter a reason for rejection.' });
+      return;
+    }
     setBusyId(orgId);
     const res = await decideHostOrgGrant(orgId, decision, grantReasons[orgId] || '');
     setBusyId(null);
@@ -501,7 +505,7 @@ export const OpsQueuePage: React.FC = () => {
                     onChange={(e) =>
                       setGrantReasons((prev) => ({ ...prev, [org.id]: e.target.value }))
                     }
-                    placeholder="Reason for approval, rejection, or revocation (required)"
+                    placeholder="Reason (required only for rejection)"
                     className="w-full px-3 min-h-[44px] border border-light-outline-variant rounded-none font-body text-body-md"
                   />
 
