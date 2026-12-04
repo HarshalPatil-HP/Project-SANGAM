@@ -169,7 +169,6 @@ export const AuthPage: React.FC = () => {
     <div className="min-h-[calc(100vh-8rem)] flex flex-col items-center justify-center px-5 sm:px-8 py-10 lg:py-16">
       <div className="w-full max-w-lg bg-light-surface-container-lowest border border-light-on-surface p-6 sm:p-8 flex flex-col gap-6">
         {authNotice && <p role="status" className="font-body text-body-sm text-light-primary">{authNotice}</p>}
-        <Link to="/account" className="underline">Open the server-backed account portal</Link>
         {/* View Switcher Tabs */}
         <div className="grid grid-cols-4 border border-light-outline-variant bg-light-surface-container-low font-mono text-mono-sm">
           {(
